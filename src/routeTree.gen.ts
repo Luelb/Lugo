@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HowCoffeeBeganRouteImport } from './routes/how-coffee-began'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HowCoffeeBeganRoute = HowCoffeeBeganRouteImport.update({
+  id: '/how-coffee-began',
+  path: '/how-coffee-began',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/how-coffee-began': typeof HowCoffeeBeganRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/how-coffee-began': typeof HowCoffeeBeganRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/how-coffee-began': typeof HowCoffeeBeganRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/how-coffee-began'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/how-coffee-began'
+  id: '__root__' | '/' | '/how-coffee-began'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HowCoffeeBeganRoute: typeof HowCoffeeBeganRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +58,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/how-coffee-began': {
+      id: '/how-coffee-began'
+      path: '/how-coffee-began'
+      fullPath: '/how-coffee-began'
+      preLoaderRoute: typeof HowCoffeeBeganRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HowCoffeeBeganRoute: HowCoffeeBeganRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
