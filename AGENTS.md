@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Use TanStack Start file-based routing for the web app; keep the initial editorial homepage in the index route.
+- Keep the brand palette, typography, responsive layouts, and motion in src/styles.css to maintain a consistent reusable design system.
+- Reference generated photography through CDN asset pointer JSON files in src/assets; do not commit binary imagery.
