@@ -115,7 +115,7 @@ function Surroundings() {
 
 function Scene({ animate, palette, label, onReady }: { animate: boolean; palette: Palette; label: THREE.Texture | null; onReady: () => void }) {
   const viewport = useThree(s => s.viewport);
-  const wide = viewport.aspect > 1.15;
+  const wide = useThree(s => s.size.width) > 640;
   const bagX = wide ? viewport.width * 0.23 : 0;
   const bagScale = wide ? 1.12 : 0.92;
   const bag = useRef<THREE.Mesh>(null);
@@ -194,7 +194,13 @@ export default function HeroScene({ fallbackSrc }: { fallbackSrc: string }) {
   const [ready, setReady] = useState(false);
   const [label, setLabel] = useState<THREE.Texture | null>(null);
   const supported = useMemo(() => { try { return Boolean(document.createElement('canvas').getContext('webgl2')); } catch { return false; } }, []);
-  const animate = useMemo(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const [animate, setAnimate] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setAnimate(!preference.matches);
+    preference.addEventListener('change', update);
+    return () => preference.removeEventListener('change', update);
+  }, []);
   const palette = useMemo<Palette>(() => ({ cream: tokenColor('--roast-raw'), ink: tokenColor('--foreground'), cognac: tokenColor('--primary'), bean: tokenColor('--roast-dark'), grounds: tokenColor('--roast-espresso') }), []);
 
   useEffect(() => {
@@ -207,9 +213,9 @@ export default function HeroScene({ fallbackSrc }: { fallbackSrc: string }) {
 
   const description = 'A Lugo Coffee bag turning slowly, with coffee beans and ground coffee floating around it';
   if (!supported) return <img className="hero-fallback" src={fallbackSrc} alt="Lugo Coffee concept packaging" />;
-  return <div className="hero-canvas" role="img" aria-label={description} {...(ready ? { 'data-scene-ready': 'true' } : {})}>
+  return <><button className="scene-motion" onClick={() => setAnimate(!animate)}>{animate ? 'Pause movement' : 'Play movement'}</button><div className="hero-canvas" role="img" aria-label={description} {...(ready ? { 'data-scene-ready': 'true' } : {})}>
     <Canvas dpr={[1, 1.5]} frameloop={animate ? 'always' : 'demand'} camera={{ fov: 35, position: [0, 0, 8], near: 1, far: 30 }} gl={{ alpha: true, antialias: true }}>
       <Scene animate={animate} palette={palette} label={label} onReady={() => setReady(true)} />
     </Canvas>
-  </div>;
+  </div></>;
 }
