@@ -36,3 +36,4 @@ use the editor.
 - The hero 3D scene is built on three.js (React Three Fiber) with the `3d-game` skill; read that skill before changing the scene, its rendering or its performance. Why: flicker, freezes and lag in a three.js scene have causes the obvious fix misses.
 - Load the 3D scene client-only (ClientOnly + React.lazy) and keep content routes server-rendered. Why: Canvas cannot render on the server and pages must stay crawlable.
 - Pages are wrapped in RoastPage with RoastSection children (src/components/roast.tsx); section colours come from the --roast-* tokens, never per-section backgrounds. Why: the scroll colour blend only works when the page owns the background.
+- App emails use Lovable managed sending via the server-only email template helper; keep secrets out of client code and authenticate /lovable/email routes in their handlers. Why: managed delivery needs no local queue and preview access must remain private.

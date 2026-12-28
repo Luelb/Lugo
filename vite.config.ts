@@ -8,8 +8,28 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv } from "vite";
+import { fileURLToPath } from "node:url";
+
+const localModule = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 export default defineConfig({
+  vite: {
+    plugins: [{
+      name: "lugo-server-email-env",
+      config(_config, { mode }) {
+        // Server secrets stay in process.env, never in client define replacements.
+        Object.assign(process.env, loadEnv(mode, process.cwd(), ""));
+      },
+    }],
+    resolve: {
+      alias: [
+        { find: "entities/lib/decode.js", replacement: localModule("./node_modules/entities/lib/decode.js") },
+        { find: "entities/lib/encode.js", replacement: localModule("./node_modules/entities/lib/encode.js") },
+        { find: /^entities$/, replacement: localModule("./node_modules/entities") },
+      ],
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
