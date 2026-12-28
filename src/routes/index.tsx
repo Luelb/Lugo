@@ -3,6 +3,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { RoastPage, RoastSection } from '@/components/roast';
 import { SiteHeader } from '@/components/site-header';
+import { PolicyLinks } from '@/components/policies';
 import hero from '@/assets/lugo-hero.asset.json';
 import origin from '@/assets/lugo-origin.asset.json';
 import cognac from '@/assets/lugo-cognac.asset.json';
@@ -113,7 +114,7 @@ function Home() {
         <div><span className="soft">Let’s connect</span><span>Contact details coming soon</span><span>Instagram · coming soon</span><span>Facebook · coming soon</span></div>
       </div>
       <div className="footer-word" aria-hidden="true">lugo</div>
-      <div className="footer-bottom soft"><span>© {new Date().getFullYear()} Lugo Coffee. All rights reserved.</span><a href="#main">Back to top</a></div>
+      <div className="footer-bottom soft"><span>© {new Date().getFullYear()} Lugo Coffee. All rights reserved.</span><PolicyLinks /><a href="#main">Back to top</a></div>
     </footer>
     <Dialog open={dialog !== null} onOpenChange={open => { if (!open) setDialog(null); }}><DialogContent className="brand-dialog"><DialogTitle className="font-display text-4xl font-medium tracking-tighter">{dialog === 'bag' ? 'Good things are brewing.' : dialog === 'story' ? 'The story of Lugo.' : dialog}</DialogTitle><DialogDescription>{dialog === 'bag' ? 'Our shop is still taking shape. Shopping bags and checkout will be available in a future phase. For now, explore Medium and Dark roast.' : dialog === 'story' ? 'Lugo takes its name from a place in Ethiopia, a country deeply connected to the history and culture of coffee. Not far from the historic city of Harar, known around the world for its distinctive coffee heritage, Lugo represents our connection to the land, its people, and the traditions behind every cup.' : 'Available forms will be Whole roasted beans or Ground. This is a packaging preview, not yet available to purchase. Package sizes and pricing will be confirmed before the shop opens.'}</DialogDescription>{dialog === 'story' && <section className="lugo-did-you-know" aria-labelledby="lugo-fact-title"><h3 id="lugo-fact-title">DID YOU KNOW?</h3><p className="lugo-fact-lead">Coffee is more than a drink in Ethiopia.</p><p>The traditional Ethiopian coffee ceremony is an important social tradition, bringing people together over freshly prepared coffee.</p></section>}<button className="btn mt-3 self-start" onClick={() => setDialog(null)}>Continue exploring</button></DialogContent></Dialog>
   </RoastPage>;

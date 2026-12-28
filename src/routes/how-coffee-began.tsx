@@ -2,6 +2,7 @@ import { Link, createFileRoute } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { RoastPage, RoastSection, type Roast } from '@/components/roast';
 import { SiteHeader } from '@/components/site-header';
+import { PolicyLinks } from '@/components/policies';
 
 export const Route = createFileRoute('/how-coffee-began')({
   head: () => ({ meta: [
@@ -189,7 +190,7 @@ function HowCoffeeBegan() {
     </main>
     <footer data-roast="espresso" className="roast-section site-footer">
       <div className="footer-word" aria-hidden="true">lugo</div>
-      <div className="footer-bottom soft"><span>© {new Date().getFullYear()} Lugo Coffee. All rights reserved.</span><Link to="/">Back to home</Link></div>
+      <div className="footer-bottom soft"><span>© {new Date().getFullYear()} Lugo Coffee. All rights reserved.</span><PolicyLinks /><Link to="/">Back to home</Link></div>
     </footer>
   </RoastPage>;
 }
