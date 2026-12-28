@@ -6,7 +6,6 @@ import { SiteHeader } from '@/components/site-header';
 import hero from '@/assets/lugo-hero.asset.json';
 import origin from '@/assets/lugo-origin.asset.json';
 import cognac from '@/assets/lugo-cognac.asset.json';
-import espresso from '@/assets/lugo-espresso.asset.json';
 
 const HeroScene = lazy(() => import('@/components/hero-scene'));
 
@@ -17,19 +16,20 @@ export const Route = createFileRoute('/')({
     { property: 'og:title', content: 'Lugo Coffee — A Taste of Ethiopia' },
     { property: 'og:description', content: 'Exceptional coffee. Rooted in origin. Crafted for every day.' },
     { property: 'og:type', content: 'website' },
+    { property: 'og:image', content: hero.url },
+    { name: 'twitter:image', content: hero.url },
     { name: 'twitter:card', content: 'summary_large_image' },
   ] }),
   component: Home,
 });
 
 const products = [
-  { name: 'The Cream Edition', image: hero.url, edition: '01', description: 'An everyday ritual, reimagined.' },
-  { name: 'The Cognac Edition', image: cognac.url, edition: '02', description: 'A moment worth slowing down for.' },
-  { name: 'The Espresso Edition', image: espresso.url, edition: '03', description: 'Make room for your next favorite.' },
+  { name: 'Medium roast', image: hero.url, edition: '01', description: 'Whole roasted beans or ground.' },
+  { name: 'Dark roast', image: cognac.url, edition: '02', description: 'Whole roasted beans or ground.' },
 ];
 const guide = [
-  { no: '01', step: 'Discover', title: 'Find your kind of coffee.', text: 'A space to explore our future flavor profiles and find the coffee that feels like you.', tag: 'Flavor profiles coming soon' },
-  { no: '02', step: 'Brew', title: 'Make every cup your own.', text: 'Thoughtful brewing recommendations will live here once our coffee collection is confirmed.', tag: 'Brewing guide coming soon' },
+  { no: '01', step: 'Discover', title: 'Find your kind of coffee.', text: 'Start with Medium roast or Dark roast. Two roast options, one everyday ritual.', tag: 'Medium / Dark' },
+  { no: '02', step: 'Brew', title: 'Make every cup your own.', text: 'Choose whole roasted beans to grind yourself, or ground coffee. Detailed brewing recommendations will follow once the collection is ready.', tag: 'Whole roasted beans / Ground' },
   { no: '03', step: 'Enjoy', title: 'Take a moment. Take a sip.', text: 'Your morning pause, an afternoon conversation, a quiet moment. There’s always room for a ritual.', tag: 'Your daily moment' },
 ];
 
@@ -62,12 +62,12 @@ function Home() {
       </RoastSection>
 
       <RoastSection roast="blonde" id="coffee" className="collection">
-        <div className="section-head reveal"><h2>Find your<br />daily ritual.</h2><p className="soft">A first look at our collection. Packaging and product names are concepts; coffee details and pricing are coming soon.</p></div>
+        <div className="section-head reveal"><h2>Find your<br />daily ritual.</h2><p className="soft">Medium or Dark roast. Whole roasted beans or Ground. Packaging is a concept; sizes and pricing will be confirmed before the shop opens.</p></div>
         <ol className="edition-list">{products.map(product => <li className="reveal" key={product.name}>
           <button className="edition" onClick={() => setDialog(product.name)} aria-label={`Preview ${product.name}`}>
             <span className="edition-no">{product.edition}</span>
             <span className="edition-name">{product.name}</span>
-            <span className="edition-desc">{product.description}<small className="soft">Concept product · size &amp; price to be confirmed</small></span>
+            <span className="edition-desc">{product.description}<small className="soft">Size &amp; price to be confirmed</small></span>
             <img src={product.image} alt={`${product.name} concept coffee packaging`} loading="lazy" width={1152} height={1440} />
             <span className="edition-price">$—</span>
           </button>
@@ -80,7 +80,6 @@ function Home() {
         <div className="story-copy reveal">
           <p>Before the first sip, there is a story.</p>
           <p>Ethiopia is at the heart of coffee’s heritage. Lugo is inspired by that connection — to the land, to the craft, and to the simple beauty of sharing a cup.</p>
-          <p className="fine soft">Our story is taking shape. More about the people and coffee behind Lugo will be shared here soon.</p>
           <Link className="btn" to="/how-coffee-began">Read the legend of Kaldi</Link>
           <button className="link" onClick={() => setDialog('story')}>Get to know Lugo</button>
         </div>
@@ -116,6 +115,6 @@ function Home() {
       <div className="footer-word" aria-hidden="true">lugo</div>
       <div className="footer-bottom soft"><span>© {new Date().getFullYear()} Lugo Coffee. All rights reserved.</span><a href="#main">Back to top</a></div>
     </footer>
-    <Dialog open={dialog !== null} onOpenChange={open => { if (!open) setDialog(null); }}><DialogContent className="brand-dialog"><DialogTitle className="font-display text-4xl font-medium tracking-tighter">{dialog === 'bag' ? 'Good things are brewing.' : dialog === 'story' ? 'The story of Lugo.' : dialog}</DialogTitle><DialogDescription>{dialog === 'bag' ? 'Our shop is still taking shape. Shopping bags and checkout will be available in a future phase. For now, explore the collection concepts.' : dialog === 'story' ? 'Inspired by Ethiopian coffee heritage, Lugo brings a considered perspective to the everyday coffee ritual. Our full brand story, people, and sourcing details will be added once confirmed.' : 'This is a packaging and product concept, not yet available to purchase. Product names, package sizes, pricing, origins, and flavor profiles will be confirmed before the shop opens.'}</DialogDescription><button className="btn mt-3 self-start" onClick={() => setDialog(null)}>Continue exploring</button></DialogContent></Dialog>
+    <Dialog open={dialog !== null} onOpenChange={open => { if (!open) setDialog(null); }}><DialogContent className="brand-dialog"><DialogTitle className="font-display text-4xl font-medium tracking-tighter">{dialog === 'bag' ? 'Good things are brewing.' : dialog === 'story' ? 'The story of Lugo.' : dialog}</DialogTitle><DialogDescription>{dialog === 'bag' ? 'Our shop is still taking shape. Shopping bags and checkout will be available in a future phase. For now, explore Medium and Dark roast.' : dialog === 'story' ? 'Lugo takes its name from a place in Ethiopia, a country deeply connected to the history and culture of coffee. Not far from the historic city of Harar, known around the world for its distinctive coffee heritage, Lugo represents our connection to the land, its people, and the traditions behind every cup.' : 'Available forms will be Whole roasted beans or Ground. This is a packaging preview, not yet available to purchase. Package sizes and pricing will be confirmed before the shop opens.'}</DialogDescription>{dialog === 'story' && <section className="lugo-did-you-know" aria-labelledby="lugo-fact-title"><h3 id="lugo-fact-title">DID YOU KNOW?</h3><p className="lugo-fact-lead">Coffee is more than a drink in Ethiopia.</p><p>The traditional Ethiopian coffee ceremony is an important social tradition, bringing people together over freshly prepared coffee.</p></section>}<button className="btn mt-3 self-start" onClick={() => setDialog(null)}>Continue exploring</button></DialogContent></Dialog>
   </RoastPage>;
 }

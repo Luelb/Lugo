@@ -1,5 +1,11 @@
 # Current work
-- [x] Switch the site to Rethink Sans with oversized headlines and a less template-like layout.
-- [x] Add the rotating 3D bag with floating beans and ground coffee to the home page.
-- [x] Create the "How coffee began" scroll picture book (legend of Kaldi).
-- [ ] Replace the stand-in 3D bag with the real bag design (waiting on the design from the user).
+- [x] Add the meaning of Lugo and the Ethiopian coffee ceremony note to Get to know Lugo.
+- [x] Replace concept editions with Medium / Dark roast and Whole roasted beans / Ground; remove flavor options.
+- [x] Polish and verify phone layouts on the homepage and Kaldi story, retaining desktop design.
+- [x] Deliver a verified printable QR code PDF for https://lugocoffee.com.
+- [ ] Replace the stand-in 3D bag with the real bag design (waiting on the user's design).
+- [ ] Confirm sizes, prices, and contact/social details (waiting on the user).
+
+# Later phases (not part of current visual polish)
+- Store, Stripe, and owner admin controls — waiting on approval for the commerce phase and business details.
+- Creator referrals and earnings accounts — waiting on program rules and commerce readiness.
