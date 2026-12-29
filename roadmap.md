@@ -1,4 +1,6 @@
 # Current work
+- [ ] Add and verify a private contact form, sender confirmation, and owner notification.
+- [ ] Set up and brand authentication email templates.
 - [x] Add the meaning of Lugo and the Ethiopian coffee ceremony note to Get to know Lugo.
 - [x] Replace concept editions with Medium / Dark roast and Whole roasted beans / Ground; remove flavor options.
 - [x] Polish and verify phone layouts on the homepage and Kaldi story, retaining desktop design.

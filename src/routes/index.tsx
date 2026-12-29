@@ -111,7 +111,7 @@ function Home() {
       <div className="footer-cols">
         <p>Rooted in origin.<br />Crafted for every day.</p>
         <div><span className="soft">Explore</span><Link to="/" hash="coffee">Coffee</Link><Link to="/how-coffee-began">How coffee began</Link><Link to="/" hash="guide">Guide</Link></div>
-        <div><span className="soft">Let’s connect</span><span>Contact details coming soon</span><span>Instagram · coming soon</span><span>Facebook · coming soon</span></div>
+        <div><span className="soft">Let’s connect</span><Link to="/contact">Get in touch</Link><span>Instagram · coming soon</span><span>Facebook · coming soon</span></div>
       </div>
       <div className="footer-word" aria-hidden="true">lugo</div>
       <div className="footer-bottom soft"><span>© {new Date().getFullYear()} Lugo Coffee. All rights reserved.</span><PolicyLinks /><a href="#main">Back to top</a></div>

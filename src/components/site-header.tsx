@@ -7,7 +7,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     <Link to="/" hash="coffee" onClick={close}>Coffee</Link>
     <Link to="/how-coffee-began" onClick={close}>How coffee began</Link>
     <Link to="/" hash="guide" onClick={close}>Guide</Link>
-    <Link to="/" hash="contact" onClick={close}>Contact</Link>
+    <Link to="/contact" onClick={close}>Contact</Link>
   </>;
 }
 

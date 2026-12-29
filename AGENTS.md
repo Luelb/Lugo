@@ -37,3 +37,4 @@ use the editor.
 - Load the 3D scene client-only (ClientOnly + React.lazy) and keep content routes server-rendered. Why: Canvas cannot render on the server and pages must stay crawlable.
 - Pages are wrapped in RoastPage with RoastSection children (src/components/roast.tsx); section colours come from the --roast-* tokens, never per-section backgrounds. Why: the scroll colour blend only works when the page owns the background.
 - App emails use Lovable managed sending via the server-only email template helper; keep secrets out of client code and authenticate /lovable/email routes in their handlers. Why: managed delivery needs no local queue and preview access must remain private.
+- Store contact submissions in Lovable Cloud through validated server functions with no visitor table access; send emails only after saving. Why: a delivery failure must not lose the message.
