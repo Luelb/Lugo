@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/compone
 import { RoastPage, RoastSection } from '@/components/roast';
 import { SiteHeader } from '@/components/site-header';
 import { PolicyLinks } from '@/components/policies';
+import { organizationLd, pageHead, websiteLd } from '@/lib/seo';
 import hero from '@/assets/lugo-hero.asset.json';
 import origin from '@/assets/lugo-origin.asset.json';
 import cognac from '@/assets/lugo-cognac.asset.json';
@@ -11,16 +12,13 @@ import cognac from '@/assets/lugo-cognac.asset.json';
 const HeroScene = lazy(() => import('@/components/hero-scene'));
 
 export const Route = createFileRoute('/')({
-  head: () => ({ meta: [
-    { title: 'Lugo Coffee — A Taste of Ethiopia' },
-    { name: 'description', content: 'Discover Lugo Coffee. Exceptional coffee. Rooted in origin. Crafted for every day.' },
-    { property: 'og:title', content: 'Lugo Coffee — A Taste of Ethiopia' },
-    { property: 'og:description', content: 'Exceptional coffee. Rooted in origin. Crafted for every day.' },
-    { property: 'og:type', content: 'website' },
-    { property: 'og:image', content: hero.url },
-    { name: 'twitter:image', content: hero.url },
-    { name: 'twitter:card', content: 'summary_large_image' },
-  ] }),
+  head: () => pageHead({
+    title: 'Lugo Coffee — Ethiopian Coffee, Medium & Dark Roast',
+    description: 'Ethiopian coffee named after Lugo, near the historic city of Harar. Medium and dark roast, as whole roasted beans or ground.',
+    path: '/',
+    image: { url: hero.url, width: 1152, height: 1440, alt: 'A Lugo Coffee bag with coffee beans beside it' },
+    jsonLd: [organizationLd, websiteLd],
+  }),
   component: Home,
 });
 

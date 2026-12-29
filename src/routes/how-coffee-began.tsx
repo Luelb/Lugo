@@ -3,16 +3,28 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { RoastPage, RoastSection, type Roast } from '@/components/roast';
 import { SiteHeader } from '@/components/site-header';
 import { PolicyLinks } from '@/components/policies';
+import { SITE_URL, pageHead } from '@/lib/seo';
+import origin from '@/assets/lugo-origin.asset.json';
 
 export const Route = createFileRoute('/how-coffee-began')({
-  head: () => ({ meta: [
-    { title: 'How Coffee Began — The Legend of Kaldi | Lugo Coffee' },
-    { name: 'description', content: 'The Ethiopian legend of Kaldi and his dancing goats, told as a scroll picture book in five scenes.' },
-    { property: 'og:title', content: 'How Coffee Began — The Legend of Kaldi' },
-    { property: 'og:description', content: 'The Ethiopian legend of Kaldi and his dancing goats, told as a scroll picture book.' },
-    { property: 'og:type', content: 'article' },
-    { name: 'twitter:card', content: 'summary_large_image' },
-  ] }),
+  head: () => pageHead({
+    title: 'How Coffee Began — The Legend of Kaldi | Lugo Coffee',
+    description: 'The Ethiopian legend of Kaldi and his dancing goats, told as a scroll picture book in five scenes.',
+    path: '/how-coffee-began',
+    type: 'article',
+    image: { url: origin.url, width: 1472, height: 1104, alt: 'Ripe red coffee cherries on a hillside of coffee trees at sunrise' },
+    jsonLd: [{
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: 'How Coffee Began — The Legend of Kaldi',
+      description: 'The Ethiopian legend of Kaldi and his dancing goats, told as a scroll picture book in five scenes.',
+      image: new URL(origin.url, SITE_URL).href,
+      mainEntityOfPage: `${SITE_URL}/how-coffee-began`,
+      inLanguage: 'en',
+      author: { '@id': `${SITE_URL}/#organization` },
+      publisher: { '@id': `${SITE_URL}/#organization` },
+    }],
+  }),
   component: HowCoffeeBegan,
 });
 

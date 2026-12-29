@@ -82,12 +82,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Lugo Coffee — A Taste of Ethiopia" },
-      { name: "description", content: "Exceptional coffee. Rooted in origin. Crafted for every day." },
+      { name: "description", content: "Ethiopian coffee named after Lugo, near the historic city of Harar." },
       { name: "author", content: "Lugo Coffee" },
       { property: "og:title", content: "Lugo Coffee — A Taste of Ethiopia" },
-      { property: "og:description", content: "Exceptional coffee. Rooted in origin. Crafted for every day." },
+      { property: "og:description", content: "Ethiopian coffee named after Lugo, near the historic city of Harar." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:site_name", content: "Lugo Coffee" },
+      { property: "og:locale", content: "en_US" },
+      { name: "theme-color", content: "#f4ebdd" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       {
