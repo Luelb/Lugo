@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/compone
 import { RoastPage, RoastSection } from '@/components/roast';
 import { SiteHeader } from '@/components/site-header';
 import { PolicyLinks } from '@/components/policies';
+import { WholesaleLink } from '@/components/wholesale-dialog';
 import { organizationLd, pageHead, websiteLd } from '@/lib/seo';
 import hero from '@/assets/lugo-hero.asset.json';
 import origin from '@/assets/lugo-origin.asset.json';
@@ -109,7 +110,7 @@ function Home() {
       <div className="footer-cols">
         <p>Rooted in origin.<br />Crafted for every day.</p>
         <div><span className="soft">Explore</span><Link to="/" hash="coffee">Coffee</Link><Link to="/how-coffee-began">How coffee began</Link><Link to="/" hash="guide">Guide</Link></div>
-        <div><span className="soft">Let’s connect</span><Link to="/contact">Get in touch</Link><span>Instagram · coming soon</span><span>Facebook · coming soon</span></div>
+        <div><span className="soft">Let’s connect</span><Link to="/contact">Get in touch</Link><WholesaleLink /><span>Instagram · coming soon</span><span>Facebook · coming soon</span></div>
       </div>
       <div className="footer-word" aria-hidden="true">lugo</div>
       <div className="footer-bottom soft"><span>© {new Date().getFullYear()} Lugo Coffee. All rights reserved.</span><PolicyLinks /><a href="#main">Back to top</a></div>

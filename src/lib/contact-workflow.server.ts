@@ -1,12 +1,13 @@
 import type { ContactInput, ContactResult } from './contact';
 
-interface ContactDependencies {
-  save: (input: ContactInput) => Promise<string>;
-  notify: (id: string, input: ContactInput) => Promise<void>;
+interface ContactDependencies<T> {
+  save: (input: T) => Promise<string>;
+  notify: (id: string, input: T) => Promise<void>;
   confirm: (id: string, email: string) => Promise<'sent' | 'suppressed' | 'unavailable'>;
 }
 
-export async function processContact(input: ContactInput, deps: ContactDependencies): Promise<ContactResult> {
+/** Shared by the contact form and the wholesale (café) form: save first, then email. */
+export async function processContact<T extends Pick<ContactInput, 'email' | 'trap'>>(input: T, deps: ContactDependencies<T>): Promise<ContactResult> {
   let id: string;
   try {
     id = await deps.save(input);
