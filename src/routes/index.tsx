@@ -5,10 +5,13 @@ import { RoastPage, RoastSection } from '@/components/roast';
 import { SiteHeader } from '@/components/site-header';
 import { PolicyLinks } from '@/components/policies';
 import { WholesaleLink } from '@/components/wholesale-dialog';
+import { NewsletterForm } from '@/components/newsletter-form';
 import { organizationLd, pageHead, websiteLd } from '@/lib/seo';
 import hero from '@/assets/lugo-hero.asset.json';
 import origin from '@/assets/lugo-origin.asset.json';
 import cognac from '@/assets/lugo-cognac.asset.json';
+import { listActiveProducts, type ShopProduct } from '@/lib/products.functions';
+import { formatPrice, formsLabel } from '@/lib/products';
 
 const HeroScene = lazy(() => import('@/components/hero-scene'));
 
@@ -20,13 +23,27 @@ export const Route = createFileRoute('/')({
     image: { url: hero.url, width: 1152, height: 1440, alt: 'A Lugo Coffee bag with coffee beans beside it' },
     jsonLd: [organizationLd, websiteLd],
   }),
+  loader: () => listActiveProducts(),
   component: Home,
 });
 
-const products = [
-  { name: 'Medium roast', image: hero.url, edition: '01', description: 'Whole roasted beans or ground.' },
-  { name: 'Dark roast', image: cognac.url, edition: '02', description: 'Whole roasted beans or ground.' },
+type Edition = { key: string; name: string; image: string; edition: string; description: string; detail: string; price: string };
+
+// Shown until products are switched on in the admin.
+const builtIn: Edition[] = [
+  { key: 'medium', name: 'Medium roast', image: hero.url, edition: '01', description: 'Whole roasted beans or ground.', detail: 'Size & price to be confirmed', price: '$—' },
+  { key: 'dark', name: 'Dark roast', image: cognac.url, edition: '02', description: 'Whole roasted beans or ground.', detail: 'Size & price to be confirmed', price: '$—' },
 ];
+
+const toEdition = (p: ShopProduct, i: number): Edition => ({
+  key: p.id,
+  name: p.name,
+  image: p.image_url || (p.roast === 'dark' ? cognac.url : hero.url),
+  edition: String(i + 1).padStart(2, '0'),
+  description: p.description || formsLabel(p.forms),
+  detail: [p.description ? formsLabel(p.forms) : '', p.size_grams ? `${p.size_grams} g bag` : 'Size to be confirmed'].filter(Boolean).join(' '),
+  price: p.price_cents != null ? formatPrice(p.price_cents) : '$—',
+});
 const guide = [
   { no: '01', step: 'Discover', title: 'Find your kind of coffee.', text: 'Start with Medium roast or Dark roast. Two roast options, one everyday ritual.', tag: 'Medium / Dark' },
   { no: '02', step: 'Brew', title: 'Make every cup your own.', text: 'Choose whole roasted beans to grind yourself, or ground coffee. Detailed brewing recommendations will follow once the collection is ready.', tag: 'Whole roasted beans / Ground' },
@@ -34,8 +51,9 @@ const guide = [
 ];
 
 function Home() {
+  const live = Route.useLoaderData();
+  const products = live.length ? live.map(toEdition) : builtIn;
   const [dialog, setDialog] = useState<string | null>(null);
-  const [newsletterPreview, setNewsletterPreview] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     setReady(true);
@@ -62,14 +80,14 @@ function Home() {
       </RoastSection>
 
       <RoastSection roast="blonde" id="coffee" className="collection">
-        <div className="section-head reveal"><h2>Find your<br />daily ritual.</h2><p className="soft">Medium or Dark roast. Whole roasted beans or Ground. Packaging is a concept; sizes and pricing will be confirmed before the shop opens.</p></div>
-        <ol className="edition-list">{products.map(product => <li className="reveal" key={product.name}>
+        <div className="section-head reveal"><h2>Find your<br />daily ritual.</h2><p className="soft">{live.length ? 'Medium or Dark roast. Whole roasted beans or Ground. The shop opens soon.' : 'Medium or Dark roast. Whole roasted beans or Ground. Packaging is a concept; sizes and pricing will be confirmed before the shop opens.'}</p></div>
+        <ol className="edition-list">{products.map(product => <li className="reveal" key={product.key}>
           <button className="edition" onClick={() => setDialog(product.name)} aria-label={`Preview ${product.name}`}>
             <span className="edition-no">{product.edition}</span>
             <span className="edition-name">{product.name}</span>
-            <span className="edition-desc">{product.description}<small className="soft">Size &amp; price to be confirmed</small></span>
-            <img src={product.image} alt={`${product.name} concept coffee packaging`} loading="lazy" width={1152} height={1440} />
-            <span className="edition-price">$—</span>
+            <span className="edition-desc">{product.description}<small className="soft">{product.detail}</small></span>
+            <img src={product.image} alt={live.length ? `${product.name} coffee` : `${product.name} concept coffee packaging`} loading="lazy" width={1152} height={1440} />
+            <span className="edition-price">{product.price}</span>
           </button>
         </li>)}</ol>
       </RoastSection>
@@ -99,11 +117,7 @@ function Home() {
 
       <RoastSection roast="dark" id="newsletter" className="newsletter">
         <div className="reveal"><h2>Stay in<br />the loop.</h2><p className="soft">New coffees, stories from our roots, and moments worth sharing.</p></div>
-        <form className="newsletter-form reveal" onSubmit={event => { event.preventDefault(); setNewsletterPreview(true); }}>
-          <label htmlFor="newsletter-email" className="sr-only">Your email address</label>
-          <div className="email-row"><input id="newsletter-email" name="email" type="email" placeholder="Your email address" required autoComplete="email" /><button type="submit" aria-label="Subscribe to newsletter">Sign up</button></div>
-          <p role="status" className="soft">{newsletterPreview ? 'This is a design preview. Your email has not been saved or subscribed.' : 'Newsletter preview — subscriptions will open soon.'}</p>
-        </form>
+        <NewsletterForm />
       </RoastSection>
     </main>
     <footer id="contact" data-roast="espresso" className="roast-section site-footer">

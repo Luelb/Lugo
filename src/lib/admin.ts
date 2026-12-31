@@ -11,3 +11,15 @@ export const STATUS_LABELS: Record<WholesaleStatus | ContactStatus, string> = {
   replied: 'Replied',
   closed: 'Closed',
 };
+
+export const ADMIN_SECTIONS = ['overview', 'wholesale', 'messages', 'products', 'newsletter'] as const;
+export type AdminSection = (typeof ADMIN_SECTIONS)[number];
+
+export const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+
+/** Opens the admin's email app with a short greeting ready to finish. */
+export function replyLink(email: string, name: string, subject: string, opening: string) {
+  const first = name.trim().split(/\s+/)[0] ?? '';
+  const body = `Hi ${first},\n\n${opening}\n\n\n\nWarm regards,\nLugo Coffee`;
+  return `mailto:${email.replace(/[?&#\s]/g, "")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
