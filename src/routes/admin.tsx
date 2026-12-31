@@ -39,7 +39,8 @@ function Admin() {
   </RoastPage>;
 }
 
-type Mode = 'signin' | 'signup' | 'forgot';
+// Sign-up is off: the admin account exists and new sign-ups are disabled in Lovable Cloud.
+type Mode = 'signin' | 'forgot';
 
 function SignIn() {
   const [mode, setMode] = useState<Mode>('signin');
@@ -54,14 +55,12 @@ function SignIn() {
     setBusy(true); setError(''); setNotice('');
     const redirectTo = `${window.location.origin}/admin`;
     const result = mode === 'signin' ? await supabase.auth.signInWithPassword({ email, password })
-      : mode === 'signup' ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } })
       : await supabase.auth.resetPasswordForEmail(email, { redirectTo });
     setBusy(false);
     if (result.error) { setError(result.error.message); return; }
-    if (mode === 'signup') setNotice('Check your email and click the confirmation link, then sign in here.');
     if (mode === 'forgot') setNotice('If that email has an account, a reset link is on its way.');
   };
-  const title = mode === 'signin' ? 'Sign in.' : mode === 'signup' ? 'Create the admin account.' : 'Reset your password.';
+  const title = mode === 'signin' ? 'Sign in.' : 'Reset your password.';
   return <div className="admin-auth">
     <p className="admin-word">lugo admin</p>
     <h1>{title}</h1>
@@ -70,16 +69,15 @@ function SignIn() {
       <input id="admin-email" name="email" type="email" autoComplete="email" required />
       {mode !== 'forgot' && <>
         <label htmlFor="admin-password">Password</label>
-        <input id="admin-password" name="password" type="password" required minLength={mode === 'signup' ? 8 : undefined} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
+        <input id="admin-password" name="password" type="password" required autoComplete="current-password" />
       </>}
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
-      <button className="btn" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Send reset link'}</button>
+      <button className="btn" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Send reset link'}</button>
     </form>
     <div className="admin-auth-links">
       {mode !== 'signin' && <button type="button" className="link" onClick={() => setMode('signin')}>Back to sign in</button>}
       {mode === 'signin' && <button type="button" className="link" onClick={() => setMode('forgot')}>Forgot password?</button>}
-      {mode === 'signin' && <button type="button" className="link" onClick={() => setMode('signup')}>First time? Create the account</button>}
     </div>
   </div>;
 }
