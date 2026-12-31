@@ -15,6 +15,13 @@
       "when": 1798742054918,
       "tag": "0001_admin_roles_wholesale_products_newsletter",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798745997412,
+      "tag": "0002_product_images_storage_policies",
+      "breakpoints": true
     }
   ]
 }
