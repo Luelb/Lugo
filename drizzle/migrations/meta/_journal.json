@@ -8,6 +8,13 @@
       "when": 1798506663554,
       "tag": "0000_create_contact_submissions",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798742054918,
+      "tag": "0001_admin_roles_wholesale_products_newsletter",
+      "breakpoints": true
     }
   ]
 }
