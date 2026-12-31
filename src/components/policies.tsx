@@ -6,7 +6,7 @@ const Mail = () => <a href={`mailto:${SUPPORT}`}>{SUPPORT}</a>;
 
 type Policy = { id: string; label: string; title: string; intro: ReactNode; items: [string, ReactNode][] };
 
-export const POLICIES_UPDATED = 'December 28, 2026';
+export const POLICIES_UPDATED = 'December 31, 2026';
 
 export const POLICIES: Policy[] = [
   {
@@ -29,11 +29,10 @@ export const POLICIES: Policy[] = [
     id: 'shipping',
     label: 'Shipping',
     title: 'Shipping',
-    intro: 'We ship to the United States and Canada.',
+    intro: 'We currently ship within the United States.',
     items: [
       ['Delivery time', 'Delivery time depends on how far you are from us. You will see an estimate at checkout, and we email you a tracking link once your order ships.'],
       ['Cost', 'Shipping cost is shown at checkout.'],
-      ['Canadian orders', 'Import duties or taxes charged by Canada are paid by the customer on delivery, and customs can add a few days.'],
       ['Wrong address', 'Please check your address carefully. If a parcel comes back because of a wrong address, we can resend it at your cost.'],
       ['Lost parcels', <>If your tracking has not moved for 7 days, email <Mail /> and we will sort it out.</>],
     ],
