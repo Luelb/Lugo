@@ -11,3 +11,9 @@
 # Later phases (not part of current visual polish)
 - Store, Stripe, and owner admin controls — waiting on approval for the commerce phase and business details.
 - Creator referrals and earnings accounts — waiting on program rules and commerce readiness.
+
+# Backend commerce request
+- [ ] Add variants, orders, order items/events, settings, discounts and lots without UI changes.
+- [ ] Add and exercise transactional, repeat-safe stock functions and access rules.
+- [ ] Set up Stripe test payments (waiting on account-connection choice).
+- [ ] Refresh generated types, check existing tests, and commit for GitHub sync.

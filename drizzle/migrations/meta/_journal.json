@@ -22,6 +22,20 @@
       "when": 1798745997412,
       "tag": "0002_product_images_storage_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798836795034,
+      "tag": "0003_commerce_variants_orders_stock",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798836832922,
+      "tag": "0004_protect_applied_discount_reference",
+      "breakpoints": true
     }
   ]
 }
