@@ -4,7 +4,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { CONTACT_STATUSES, WHOLESALE_STATUSES } from './admin';
-import { productSchema } from './products';
+import { productSchema, standardVariantsSchema, variantSchema } from './products';
+import { shopSettingsSchema } from './shop-settings';
 
 
 // Every admin function re-checks the admin role on the server. The tables' access
@@ -86,7 +87,7 @@ export const listAdminProducts = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
-    const { data, error } = await context.supabase.from('products').select('*').order('sort_order').order('created_at');
+    const { data, error } = await context.supabase.from('products').select('*, product_variants(*)').order('sort_order').order('created_at');
     if (error) throw new Error('Products could not be loaded');
     return data;
   });
@@ -149,5 +150,75 @@ export const setSubscribed = createServerFn({ method: 'POST' })
     const { data: rows, error } = await context.supabase.from('newsletter_subscribers')
       .update({ unsubscribed_at: data.subscribed ? null : new Date().toISOString() }).eq('id', data.id).select('id');
     if (error || !rows?.length) throw new Error('Subscriber could not be updated');
+    return { ok: true as const };
+  });
+
+export const saveVariant = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => variantSchema.parse(input))
+  .handler(async ({ context, data }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const { id, ...fields } = data;
+    const row = { ...fields, sku: fields.sku || null };
+    const db = context.supabase.from('product_variants');
+    const result = id ? await db.update(row).eq('id', id).select('id') : await db.insert(row).select('id');
+    if (result.error?.code === '23505') {
+      return { ok: false as const, error: result.error.message.includes('sku') ? 'Another option already uses this SKU.' : 'This product already has that size and form. Edit the existing option instead.' };
+    }
+    if (result.error || !result.data?.length) return { ok: false as const, error: 'The option couldn’t be saved. Please try again.' };
+    return { ok: true as const };
+  });
+
+export const addStandardVariants = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => standardVariantsSchema.parse(input))
+  .handler(async ({ context, data }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const rows = data.prices.flatMap(({ size_grams, price_cents }, i) => (['whole_bean', 'ground'] as const).map((form, j) => ({
+      product_id: data.product_id, size_grams, form, price_cents, stock: 0, sort_order: i * 2 + j,
+    })));
+    // Existing size/form pairs are left as they are.
+    const { error } = await context.supabase.from('product_variants').upsert(rows, { onConflict: 'product_id,size_grams,form', ignoreDuplicates: true });
+    if (error) return { ok: false as const, error: 'The options couldn’t be added. Please try again.' };
+    return { ok: true as const };
+  });
+
+export const deleteVariant = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ context, data }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    // Options that appear in orders are kept so order records and stock changes stay intact.
+    const { count, error: countError } = await context.supabase.from('order_items').select('id', { count: 'exact', head: true }).eq('variant_id', data.id);
+    if (countError) return { ok: false as const, error: 'The option couldn’t be deleted. Please try again.' };
+    if ((count ?? 0) > 0) return { ok: false as const, error: 'This option is in past orders, so it can’t be deleted. Switch it off instead.' };
+    const { data: rows, error } = await context.supabase.from('product_variants').delete().eq('id', data.id).select('id');
+    if (error || !rows?.length) return { ok: false as const, error: 'The option couldn’t be deleted. Please try again.' };
+    return { ok: true as const };
+  });
+
+export const getShopSettings = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const { data, error } = await context.supabase.from('shop_settings').select('*').eq('id', true).single();
+    if (error) throw new Error('Settings could not be loaded');
+    return data;
+  });
+
+export const saveShopSettings = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => shopSettingsSchema.parse(input))
+  .handler(async ({ context, data }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const blankToNull = (v: string) => v || null;
+    const row = {
+      ...data,
+      ship_from_name: blankToNull(data.ship_from_name), ship_from_line1: blankToNull(data.ship_from_line1), ship_from_line2: blankToNull(data.ship_from_line2),
+      ship_from_city: blankToNull(data.ship_from_city), ship_from_state: blankToNull(data.ship_from_state), ship_from_postal_code: blankToNull(data.ship_from_postal_code),
+      ship_from_phone: blankToNull(data.ship_from_phone), announcement_text: blankToNull(data.announcement_text),
+    };
+    const { data: rows, error } = await context.supabase.from('shop_settings').update(row).eq('id', true).select('id');
+    if (error || !rows?.length) return { ok: false as const, error: 'Settings couldn’t be saved. Please try again.' };
     return { ok: true as const };
   });

@@ -11,7 +11,7 @@ import hero from '@/assets/lugo-hero.asset.json';
 import origin from '@/assets/lugo-origin.asset.json';
 import cognac from '@/assets/lugo-cognac.asset.json';
 import { listActiveProducts, type ShopProduct } from '@/lib/products.functions';
-import { formatPrice, formsLabel } from '@/lib/products';
+import { formsLabel, priceText } from '@/lib/products';
 
 const HeroScene = lazy(() => import('@/components/hero-scene'));
 
@@ -35,15 +35,20 @@ const builtIn: Edition[] = [
   { key: 'dark', name: 'Dark roast', image: cognac.url, edition: '02', description: 'Whole roasted beans or ground.', detail: 'Size & price to be confirmed', price: '$—' },
 ];
 
-const toEdition = (p: ShopProduct, i: number): Edition => ({
-  key: p.id,
-  name: p.name,
-  image: p.image_url || (p.roast === 'dark' ? cognac.url : hero.url),
-  edition: String(i + 1).padStart(2, '0'),
-  description: p.description || formsLabel(p.forms),
-  detail: [p.description ? formsLabel(p.forms) : '', p.size_grams ? `${p.size_grams} g bag` : 'Size to be confirmed'].filter(Boolean).join(' '),
-  price: p.price_cents != null ? formatPrice(p.price_cents) : '$—',
-});
+const toEdition = (p: ShopProduct, i: number): Edition => {
+  const options = p.product_variants;
+  const sizes = [...new Set(options.map(v => v.size_grams))].sort((a, b) => a - b);
+  const forms = formsLabel([...new Set(options.map(v => v.form))]);
+  return {
+    key: p.id,
+    name: p.name,
+    image: p.image_url || (p.roast === 'dark' ? cognac.url : hero.url),
+    edition: String(i + 1).padStart(2, '0'),
+    description: p.description || forms || 'Whole roasted beans or ground.',
+    detail: [p.description ? forms : '', sizes.length ? `${sizes.map(g => `${g} g`).join(' or ')} bag` : 'Size to be confirmed'].filter(Boolean).join(' '),
+    price: priceText(options.map(v => v.price_cents)),
+  };
+};
 const guide = [
   { no: '01', step: 'Discover', title: 'Find your kind of coffee.', text: 'Start with Medium roast or Dark roast. Two roast options, one everyday ritual.', tag: 'Medium / Dark' },
   { no: '02', step: 'Brew', title: 'Make every cup your own.', text: 'Choose whole roasted beans to grind yourself, or ground coffee. Detailed brewing recommendations will follow once the collection is ready.', tag: 'Whole roasted beans / Ground' },

@@ -7,11 +7,13 @@ import {
   HeadContent,
   Scripts,
   type ErrorComponentProps,
+  useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { getPublicShopSettings } from "../lib/products.functions";
 
 function NotFoundComponent() {
   return (
@@ -103,6 +105,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Rethink+Sans:ital,wght@0,400..800;1,400..800&display=swap" },
     ],
   }),
+  // Announcement bar text; refreshed at most once a minute while browsing.
+  loader: () => getPublicShopSettings(),
+  staleTime: 60_000,
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -128,8 +133,16 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <AnnouncementBar />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>
   );
+}
+
+function AnnouncementBar() {
+  const settings = Route.useLoaderData();
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  if (!settings?.announcement_active || !settings.announcement_text || pathname.startsWith('/admin')) return null;
+  return <div className="announcement-bar" role="region" aria-label="Announcement">{settings.announcement_text}</div>;
 }

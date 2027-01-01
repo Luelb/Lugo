@@ -7,6 +7,7 @@ export const KEYS = {
   inbox: ['admin-inbox'],
   products: ['admin-products'],
   subscribers: ['admin-subscribers'],
+  settings: ['admin-settings'],
 } as const;
 
 export function useOverview() {

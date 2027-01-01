@@ -2,20 +2,28 @@ import { useState, type FormEvent } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, ImagePlus, Plus } from 'lucide-react';
+import { Options } from './product-options';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { deleteProduct, listAdminProducts, reorderProducts, saveProduct } from '@/lib/admin.functions';
-import { FORMS, PRODUCT_IMAGE_BUCKET, ROASTS, dollarsToCents, formatPrice, productSchema, slugify, type ProductInput } from '@/lib/products';
+import { PRODUCT_IMAGE_BUCKET, ROASTS, priceText, productSchema, slugify, type ProductInput } from '@/lib/products';
 import { KEYS, useRefresh } from './queries';
 
-type Product = Database['public']['Tables']['products']['Row'];
+type Variant = Database['public']['Tables']['product_variants']['Row'];
+export type Product = Database['public']['Tables']['products']['Row'] & { product_variants: Variant[] };
 
 const toInput = (p: Product): ProductInput => ({
   id: p.id, name: p.name, slug: p.slug, roast: p.roast as ProductInput['roast'], description: p.description ?? '',
-  forms: p.forms.filter((f): f is ProductInput['forms'][number] => f === 'whole_bean' || f === 'ground'),
-  size_grams: p.size_grams, price_cents: p.price_cents, image_url: p.image_url ?? '', is_active: p.is_active,
+  image_url: p.image_url ?? '', is_active: p.is_active,
 });
+
+function summary(p: Product) {
+  const live = p.product_variants.filter(v => v.is_active);
+  if (!p.product_variants.length) return 'No sizes yet';
+  const stock = live.reduce((n, v) => n + v.stock, 0);
+  return `${live.length} of ${p.product_variants.length} options on · ${priceText(live.map(v => v.price_cents))} · ${stock} bags in stock`;
+}
 
 export function Products() {
   const load = useServerFn(listAdminProducts);
@@ -38,16 +46,16 @@ export function Products() {
       <h1 className="admin-title">Products</h1>
       <button type="button" className="btn admin-btn" onClick={() => setEditing('new')}><Plus size={16} />Add product</button>
     </div>
-    <p className="soft admin-lead">Products switched on appear in the homepage coffee section, in this order. While none are on, the homepage shows the built-in Medium and Dark roast cards.</p>
+    <p className="soft admin-lead">Each coffee has its own sizes, whole bean or ground, prices and stock below it. Coffees switched on appear in the homepage coffee section, in this order. While none are on, the homepage shows the built-in Medium and Dark roast cards.</p>
     {products.isPending ? <p className="soft">Loading…</p>
       : products.isError ? <p role="alert">Products couldn’t be loaded. <button type="button" className="link" onClick={() => products.refetch()}>Try again</button></p>
       : <ul className="admin-list admin-products">
         {list.length === 0 && <li className="soft">No products yet. Use “Add product” to create your first one.</li>}
-        {list.map((p, i) => <li key={p.id} className="admin-product">
+        {list.map((p, i) => <li key={p.id} className="admin-product-card"><div className="admin-product">
           <div className="admin-product-img">{p.image_url ? <img src={p.image_url} alt="" /> : <ImagePlus size={20} aria-hidden="true" />}</div>
           <div className="admin-product-main">
             <h2>{p.name}</h2>
-            <p className="soft">{ROASTS.find(([k]) => k === p.roast)?.[1]} · {p.size_grams ? `${p.size_grams} g` : 'No size'} · {p.price_cents != null ? formatPrice(p.price_cents) : 'No price'}</p>
+            <p className="soft">{ROASTS.find(([k]) => k === p.roast)?.[1]} · {summary(p)}</p>
           </div>
           <label className="admin-switch">
             <input type="checkbox" role="switch" checked={toggle.isPending && toggle.variables?.id === p.id ? !p.is_active : p.is_active} disabled={toggle.isPending} onChange={() => toggle.mutate(p)} />
@@ -58,6 +66,8 @@ export function Products() {
             <button type="button" aria-label={`Move ${p.name} down`} disabled={i === list.length - 1 || move.isPending} onClick={() => shift(i, 1)}><ArrowDown size={16} /></button>
             <button type="button" className="link" onClick={() => setEditing(p)}>Edit</button>
           </div>
+        </div>
+        <Options product={p} />
         </li>)}
         {(toggle.isError || move.isError) && <li role="alert" className="admin-error">That change wasn’t saved. Please try again.</li>}
       </ul>}
@@ -96,15 +106,11 @@ function ProductForm({ product, onDone }: { product: Product | null; onDone: () 
     event.preventDefault();
     const f = new FormData(event.currentTarget);
     const name = String(f.get('name') ?? '');
-    const size = String(f.get('size') ?? '').trim();
     const result = productSchema.safeParse({
       id: product?.id,
       name, slug: slugify(name),
       roast: f.get('roast'),
       description: String(f.get('description') ?? ''),
-      forms: f.getAll('forms'),
-      size_grams: size ? (/^\d+$/.test(size) ? Number(size) : Number.NaN) : null,
-      price_cents: dollarsToCents(String(f.get('price') ?? '')),
       image_url: imageUrl.trim(),
       is_active: f.get('is_active') === 'on',
     });
@@ -119,7 +125,7 @@ function ProductForm({ product, onDone }: { product: Product | null; onDone: () 
   const busy = saving.isPending || deleting.isPending || uploading;
   return <>
     <DialogTitle className="font-display text-4xl font-medium tracking-tighter">{product ? 'Edit product' : 'Add product'}</DialogTitle>
-    <DialogDescription className="soft">Leave size or price empty if they aren’t decided yet; the site will say “to be confirmed”.</DialogDescription>
+    <DialogDescription className="soft">Name, roast, description and photo. Sizes, prices and stock are set under the product in the list.</DialogDescription>
     <form className="contact-form admin-form" onSubmit={submit}>
       <label htmlFor="p-name">Name</label>
       <input id="p-name" name="name" required maxLength={100} defaultValue={start?.name} placeholder="Medium roast" />
@@ -127,13 +133,6 @@ function ProductForm({ product, onDone }: { product: Product | null; onDone: () 
       <select id="p-roast" name="roast" defaultValue={start?.roast ?? 'medium'}>{ROASTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       <label htmlFor="p-description">Description</label>
       <textarea id="p-description" name="description" rows={3} maxLength={1000} defaultValue={start?.description} />
-      <fieldset className="admin-fieldset"><legend>Forms</legend>
-        {FORMS.map(([k, l]) => <label key={k} className="admin-check"><input type="checkbox" name="forms" value={k} defaultChecked={start ? start.forms.includes(k) : true} />{l}</label>)}
-      </fieldset>
-      <div className="admin-form-row">
-        <div><label htmlFor="p-size">Bag size (grams)</label><input id="p-size" name="size" inputMode="numeric" defaultValue={start?.size_grams ?? ''} placeholder="340" /></div>
-        <div><label htmlFor="p-price">Price (USD)</label><input id="p-price" name="price" inputMode="decimal" defaultValue={start?.price_cents != null ? (start.price_cents / 100).toFixed(2) : ''} placeholder="18.00" /></div>
-      </div>
       <label htmlFor="p-photo">Photo</label>
       <div className="admin-photo">
         <div className="admin-product-img">{imageUrl ? <img src={imageUrl} alt="Product photo preview" /> : <ImagePlus size={20} aria-hidden="true" />}</div>
