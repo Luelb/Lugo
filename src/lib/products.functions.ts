@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 
-export type ShopVariant = { size_grams: number; form: string; price_cents: number; stock: number };
+export type ShopVariant = { id: string; size_grams: number; form: string; price_cents: number; stock: number };
 export type ShopProduct = { id: string; name: string; roast: string; description: string | null; image_url: string | null; product_variants: ShopVariant[] };
 
 /** Products switched on in the admin, with their options that are on. Never throws: the page falls back to its built-in list. */
@@ -9,7 +9,7 @@ export const listActiveProducts = createServerFn({ method: 'GET' }).handler(asyn
     const { supabasePublic } = await import('@/integrations/supabase/client.server');
     // Access rules only return active options of active products to the public.
     const { data, error } = await supabasePublic.from('products')
-      .select('id, name, roast, description, image_url, product_variants(size_grams, form, price_cents, stock)')
+      .select('id, name, roast, description, image_url, product_variants(id, size_grams, form, price_cents, stock)')
       .eq('is_active', true).order('sort_order').order('created_at').limit(24);
     if (error) throw error;
     return data;

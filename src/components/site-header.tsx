@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
+import { BagButton } from '@/components/shop/bag-drawer';
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const close = () => onNavigate?.();
@@ -11,13 +12,13 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   </>;
 }
 
-export function SiteHeader({ onBag }: { onBag?: () => void }) {
+export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return <header className="site-header">
     <Link to="/" className="wordmark" aria-label="Lugo Coffee home">lugo<sup>coffee</sup></Link>
     <nav className="desktop-nav" aria-label="Main navigation"><NavLinks /></nav>
     <div className="header-actions">
-      {onBag && <button onClick={onBag} aria-label="Shopping bag">Bag (0)</button>}
+      <BagButton />
       <button className="mobile-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
     </div>
     {open && <nav className="mobile-nav" aria-label="Mobile navigation"><NavLinks onNavigate={() => setOpen(false)} /></nav>}

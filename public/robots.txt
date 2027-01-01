@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /lovable/
 Disallow: /admin
+Disallow: /checkout
 
 Sitemap: https://lugocoffee.com/sitemap.xml

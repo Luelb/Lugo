@@ -5,6 +5,7 @@ import { RoastPage, RoastSection } from '@/components/roast';
 import { SiteHeader } from '@/components/site-header';
 import { PolicyLinks } from '@/components/policies';
 import { WholesaleLink } from '@/components/wholesale-dialog';
+import { ProductPicker } from '@/components/shop/product-picker';
 import { NewsletterForm } from '@/components/newsletter-form';
 import { organizationLd, pageHead, websiteLd } from '@/lib/seo';
 import hero from '@/assets/lugo-hero.asset.json';
@@ -27,7 +28,7 @@ export const Route = createFileRoute('/')({
   component: Home,
 });
 
-type Edition = { key: string; name: string; image: string; edition: string; description: string; detail: string; price: string };
+type Edition = { key: string; name: string; image: string; edition: string; description: string; detail: string; price: string; product?: ShopProduct };
 
 // Shown until products are switched on in the admin.
 const builtIn: Edition[] = [
@@ -47,6 +48,7 @@ const toEdition = (p: ShopProduct, i: number): Edition => {
     description: p.description || forms || 'Whole roasted beans or ground.',
     detail: [p.description ? forms : '', sizes.length ? `${sizes.map(g => `${g} g`).join(' or ')} bag` : 'Size to be confirmed'].filter(Boolean).join(' '),
     price: priceText(options.map(v => v.price_cents)),
+    product: p,
   };
 };
 const guide = [
@@ -59,6 +61,7 @@ function Home() {
   const live = Route.useLoaderData();
   const products = live.length ? live.map(toEdition) : builtIn;
   const [dialog, setDialog] = useState<string | null>(null);
+  const [picking, setPicking] = useState<Edition | null>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     setReady(true);
@@ -70,7 +73,7 @@ function Home() {
   }, []);
   return <RoastPage>
     <a className="skip-link" href="#main">Skip to content</a>
-    <SiteHeader onBag={() => setDialog('bag')} />
+    <SiteHeader />
     {ready && <span data-testid="page-ready" className="sr-only">Page ready</span>}
     <main id="main">
       <RoastSection roast="raw" className="hero">
@@ -87,7 +90,7 @@ function Home() {
       <RoastSection roast="blonde" id="coffee" className="collection">
         <div className="section-head reveal"><h2>Find your<br />daily ritual.</h2><p className="soft">{live.length ? 'Medium or Dark roast. Whole roasted beans or Ground. The shop opens soon.' : 'Medium or Dark roast. Whole roasted beans or Ground. Packaging is a concept; sizes and pricing will be confirmed before the shop opens.'}</p></div>
         <ol className="edition-list">{products.map(product => <li className="reveal" key={product.key}>
-          <button className="edition" onClick={() => setDialog(product.name)} aria-label={`Preview ${product.name}`}>
+          <button className="edition" onClick={() => (product.product ? setPicking(product) : setDialog(product.name))} aria-label={product.product ? `Choose size and form for ${product.name}` : `Preview ${product.name}`}>
             <span className="edition-no">{product.edition}</span>
             <span className="edition-name">{product.name}</span>
             <span className="edition-desc">{product.description}<small className="soft">{product.detail}</small></span>
@@ -134,6 +137,7 @@ function Home() {
       <div className="footer-word" aria-hidden="true">lugo</div>
       <div className="footer-bottom soft"><span>© {new Date().getFullYear()} Lugo Coffee. All rights reserved.</span><PolicyLinks /><a href="#main">Back to top</a></div>
     </footer>
-    <Dialog open={dialog !== null} onOpenChange={open => { if (!open) setDialog(null); }}><DialogContent className="brand-dialog"><DialogTitle className="font-display text-4xl font-medium tracking-tighter">{dialog === 'bag' ? 'Good things are brewing.' : dialog === 'story' ? 'The story of Lugo.' : dialog}</DialogTitle><DialogDescription>{dialog === 'bag' ? 'Our shop is still taking shape. Shopping bags and checkout will be available in a future phase. For now, explore Medium and Dark roast.' : dialog === 'story' ? 'Lugo takes its name from a place in Ethiopia, a country deeply connected to the history and culture of coffee. Not far from the historic city of Harar, known around the world for its distinctive coffee heritage, Lugo represents our connection to the land, its people, and the traditions behind every cup.' : 'Available forms will be Whole roasted beans or Ground. This is a packaging preview, not yet available to purchase. Package sizes and pricing will be confirmed before the shop opens.'}</DialogDescription>{dialog === 'story' && <section className="lugo-did-you-know" aria-labelledby="lugo-fact-title"><h3 id="lugo-fact-title">DID YOU KNOW?</h3><p className="lugo-fact-lead">Coffee is more than a drink in Ethiopia.</p><p>The traditional Ethiopian coffee ceremony is an important social tradition, bringing people together over freshly prepared coffee.</p></section>}<button className="btn mt-3 self-start" onClick={() => setDialog(null)}>Continue exploring</button></DialogContent></Dialog>
+    <ProductPicker product={picking?.product ?? null} image={picking?.image ?? ''} onClose={() => setPicking(null)} />
+    <Dialog open={dialog !== null} onOpenChange={open => { if (!open) setDialog(null); }}><DialogContent className="brand-dialog"><DialogTitle className="font-display text-4xl font-medium tracking-tighter">{dialog === 'story' ? 'The story of Lugo.' : dialog}</DialogTitle><DialogDescription>{dialog === 'story' ? 'Lugo takes its name from a place in Ethiopia, a country deeply connected to the history and culture of coffee. Not far from the historic city of Harar, known around the world for its distinctive coffee heritage, Lugo represents our connection to the land, its people, and the traditions behind every cup.' : 'Available forms will be Whole roasted beans or Ground. This is a packaging preview, not yet available to purchase. Package sizes and pricing will be confirmed before the shop opens.'}</DialogDescription>{dialog === 'story' && <section className="lugo-did-you-know" aria-labelledby="lugo-fact-title"><h3 id="lugo-fact-title">DID YOU KNOW?</h3><p className="lugo-fact-lead">Coffee is more than a drink in Ethiopia.</p><p>The traditional Ethiopian coffee ceremony is an important social tradition, bringing people together over freshly prepared coffee.</p></section>}<button className="btn mt-3 self-start" onClick={() => setDialog(null)}>Continue exploring</button></DialogContent></Dialog>
   </RoastPage>;
 }
