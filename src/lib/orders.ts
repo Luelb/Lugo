@@ -47,6 +47,9 @@ export const orderNotesSchema = z.object({ id: z.string().uuid(), notes: z.strin
 /** Stripe's smallest card charge is 50 cents. */
 export const MIN_CHARGE_CENTS = 50;
 
+/** Where customer replies to order emails go. */
+export const SUPPORT_EMAIL = 'support@lugocoffee.com';
+
 const SITE = 'https://lugocoffee.com';
 /** Where Stripe sends the customer back to: this site's own address, never one a request makes up. */
 export function returnOrigin(origin: string | null | undefined) {

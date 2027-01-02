@@ -63,7 +63,7 @@ function Checkout() {
             <label htmlFor="c-email">Email</label><input id="c-email" name="email" type="email" autoComplete="email" required maxLength={254} />
             <label htmlFor="c-phone">Phone <span className="soft">(optional, for delivery questions)</span></label><input id="c-phone" name="phone" type="tel" autoComplete="tel" maxLength={30} />
             <h2>Shipping address</h2>
-            <p className="soft checkout-hint">We ship within the United States.</p>
+            <p className="soft checkout-hint">We ship within the United States, within 2–3 business days.</p>
             <label htmlFor="c-name">Full name</label><input id="c-name" name="name" autoComplete="name" required maxLength={100} />
             <label htmlFor="c-line1">Street address</label><input id="c-line1" name="line1" autoComplete="address-line1" required maxLength={120} />
             <label htmlFor="c-line2">Apartment, suite <span className="soft">(optional)</span></label><input id="c-line2" name="line2" autoComplete="address-line2" maxLength={120} />

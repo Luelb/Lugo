@@ -3,7 +3,7 @@ import { notifyOwner } from '@lovable.dev/email-js';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { buildQuote } from './checkout.server';
 import { sendTemplateEmail } from './email-templates/send-email';
-import { MIN_CHARGE_CENTS, lineText, orderDescription, returnOrigin, type OrderLine } from './orders';
+import { MIN_CHARGE_CENTS, SUPPORT_EMAIL, lineText, orderDescription, returnOrigin, type OrderLine } from './orders';
 import { formatPrice } from './products';
 import { StripeError, createCheckoutSession, getCheckoutSession, type CheckoutSession } from './stripe.server';
 import type { CartItem, ShippingDetails } from './checkout';
@@ -162,7 +162,7 @@ async function sendOrderEmails(orderId: string) {
   };
   try {
     await sendTemplateEmail('order-confirmation', order.customer_email, {
-      idempotencyKey: `order-confirmation-${order.id}`, essential: true,
+      idempotencyKey: `order-confirmation-${order.id}`, essential: true, replyTo: SUPPORT_EMAIL,
       templateData: { orderNumber: order.order_number, firstName: (order.customer_name ?? '').split(' ')[0], items, address, ...totals },
     });
   } catch {
@@ -200,4 +200,26 @@ export async function confirmFromReturn(sessionId: string) {
     lines: (lines ?? []) as OrderLine[],
     subtotal_cents: order.subtotal_cents, discount_cents: order.discount_cents, shipping_cents: order.shipping_cents, total_cents: order.total_cents,
   };
+}
+
+/** Tells the customer their order is on its way. Sent once per tracking number; never throws. */
+export async function sendShippedEmail(orderId: string) {
+  try {
+    const [{ data: order }, { data: lines }] = await Promise.all([
+      supabaseAdmin.from('orders').select('*').eq('id', orderId).single(),
+      supabaseAdmin.from('order_items').select('product_name, size_grams, form, quantity, line_total_cents').eq('order_id', orderId),
+    ]);
+    if (!order || order.status !== 'shipped') return;
+    const address = [order.customer_name, order.ship_line1, order.ship_line2, `${order.ship_city}, ${order.ship_state} ${order.ship_postal_code}`].filter(Boolean) as string[];
+    await sendTemplateEmail('order-shipped', order.customer_email, {
+      idempotencyKey: `order-shipped-${order.id}-${order.tracking_number ?? 'none'}`, essential: true, replyTo: SUPPORT_EMAIL,
+      templateData: {
+        orderNumber: order.order_number, firstName: (order.customer_name ?? '').split(' ')[0],
+        items: (lines ?? []).map((l: OrderLine) => lineText(l)), address,
+        carrier: order.carrier, trackingNumber: order.tracking_number, trackingUrl: order.tracking_url,
+      },
+    });
+  } catch {
+    console.error(`Shipped email could not be sent for order ${orderId}`);
+  }
 }

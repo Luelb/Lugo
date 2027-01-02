@@ -481,3 +481,14 @@
   .admin-option-actions { justify-content: flex-start; }
 }
 @media (max-width: 640px) { .admin-page { padding: 40px 6vw 64px; } }
+
+/* Admin: shipping labels */
+.admin-label { display: grid; gap: 10px; padding: 16px; margin-top: 4px; border: 1px solid var(--border); border-radius: 14px; }
+.admin-label p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.admin-label-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.admin-label-weight { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.admin-label-weight input { width: 90px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 14px; }
+.admin-label-quote { display: grid; gap: 10px; }
+.admin-label-note { font-size: 13px; }
+.admin-label-test { font-size: 13px; padding: 2px 8px; border-radius: 999px; background: #fdf0d5; color: #7a4b00; }
+.admin-btn-quiet { background: transparent; color: inherit; border: 1px solid var(--border); }

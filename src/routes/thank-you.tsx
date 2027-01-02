@@ -43,7 +43,7 @@ function ThankYou() {
         : o && !o.paid ? <><h1>Almost there</h1><p className="thanks-lead" role="status">We haven’t received the payment for order #{o.order_number} yet. If you paid, it will appear in a moment and we’ll email you.</p><Link to="/checkout" className="link">Back to checkout</Link></>
         : o && <>
           <h1>Thank you{o.first_name ? `, ${o.first_name}` : ''}.</h1>
-          <p className="thanks-lead">Order #{o.order_number} is paid. A confirmation is on its way to {o.email}. We’ll email you again when your coffee ships.</p>
+          <p className="thanks-lead">Order #{o.order_number} is paid. A confirmation is on its way to {o.email}. It ships within 2–3 business days, and we’ll email you the tracking link.</p>
           <div className="checkout-summary thanks-summary">
             <h2>Order #{o.order_number}</h2>
             <ul className="bag-lines">{o.lines.map((l, i) => <li key={i} className="bag-line"><span>{lineText(l)}</span><span>{formatPrice(l.line_total_cents)}</span></li>)}</ul>

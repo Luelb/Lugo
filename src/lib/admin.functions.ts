@@ -7,6 +7,7 @@ import { CONTACT_STATUSES, WHOLESALE_STATUSES } from './admin';
 import { productSchema, standardVariantsSchema, variantSchema } from './products';
 import { shopSettingsSchema } from './shop-settings';
 import { nextStatuses, orderNotesSchema, orderStatusSchema, trackingUrl } from './orders';
+import { buyLabelSchema, labelQuoteSchema, orderIdSchema } from './shipping';
 
 
 // Every admin function re-checks the admin role on the server. The tables' access
@@ -266,6 +267,10 @@ export const setOrderStatus = createServerFn({ method: 'POST' })
       note = restored.error ? 'Bags could not be put back in stock' : 'Bags put back in stock';
     }
     await db.from('order_events').insert({ order_id: data.id, event: data.status, note, actor_id: context.userId });
+    if (data.status === 'shipped') {
+      const { sendShippedEmail } = await import('./orders.server');
+      await sendShippedEmail(data.id);
+    }
     return { ok: true as const };
   });
 
@@ -276,4 +281,41 @@ export const saveOrderNotes = createServerFn({ method: 'POST' })
     if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
     const { error } = await context.supabase.from('orders').update({ admin_notes: data.notes.trim() || null }).eq('id', data.id);
     return error ? { ok: false as const, error: 'Notes weren’t saved. Please try again.' } : { ok: true as const };
+  });
+
+// Shipping labels. Shippo is called only from the server, with the key saved in Lovable.
+export const quoteLabel = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => labelQuoteSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const labels = await import('./labels.server');
+    return labels.quoteLabel(data.id, data.weight_oz, data.test);
+  });
+
+export const buyLabel = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => buyLabelSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const labels = await import('./labels.server');
+    return labels.buyLabel(data.id, data.rate_id, data.weight_oz, data.test, context.userId);
+  });
+
+export const getLabelLink = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => orderIdSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const labels = await import('./labels.server');
+    return labels.labelLink(data.id);
+  });
+
+export const voidLabel = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => orderIdSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const labels = await import('./labels.server');
+    return labels.voidLabel(data.id, context.userId);
   });

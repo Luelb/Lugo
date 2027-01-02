@@ -31,7 +31,8 @@ export const POLICIES: Policy[] = [
     title: 'Shipping',
     intro: 'We currently ship within the United States.',
     items: [
-      ['Delivery time', 'Delivery time depends on how far you are from us. You will see an estimate at checkout, and we email you a tracking link once your order ships.'],
+      ['When it ships', 'We pack every order ourselves and ship it within 2–3 business days.'],
+      ['Delivery time', 'Orders travel by USPS Ground Advantage, which usually takes 2–5 business days. We email you a tracking link once your order ships.'],
       ['Cost', 'Shipping cost is shown at checkout.'],
       ['Wrong address', 'Please check your address carefully. If a parcel comes back because of a wrong address, we can resend it at your cost.'],
       ['Lost parcels', <>If your tracking has not moved for 7 days, email <Mail /> and we will sort it out.</>],
