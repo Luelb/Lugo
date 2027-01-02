@@ -8,6 +8,7 @@ import { productSchema, standardVariantsSchema, variantSchema } from './products
 import { shopSettingsSchema } from './shop-settings';
 import { nextStatuses, orderNotesSchema, orderStatusSchema, trackingUrl } from './orders';
 import { buyLabelSchema, labelQuoteSchema, orderIdSchema } from './shipping';
+import { discountSchema } from './discounts';
 
 
 // Every admin function re-checks the admin role on the server. The tables' access
@@ -318,4 +319,51 @@ export const voidLabel = createServerFn({ method: 'POST' })
     if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
     const labels = await import('./labels.server');
     return labels.voidLabel(data.id, context.userId);
+  });
+
+// Discount codes. Checkout reads them with the service role; only the admin can list or change them.
+export const listDiscounts = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const { data, error } = await context.supabase.from('discount_codes').select('*').order('created_at', { ascending: false }).limit(500);
+    if (error) throw new Error('Discount codes could not be loaded');
+    return data;
+  });
+
+export const saveDiscount = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => discountSchema.parse(input))
+  .handler(async ({ context, data }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const { id, ...row } = data;
+    const db = context.supabase.from('discount_codes');
+    const result = id ? await db.update(row).eq('id', id).select('id') : await db.insert(row).select('id');
+    if (result.error?.code === '23505') return { ok: false as const, error: `There’s already a code called ${data.code}.` };
+    if (result.error || !result.data?.length) return { ok: false as const, error: 'The code couldn’t be saved. Please try again.' };
+    return { ok: true as const };
+  });
+
+export const setDiscountActive = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid(), is_active: z.boolean() }).parse(input))
+  .handler(async ({ context, data }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const { data: rows, error } = await context.supabase.from('discount_codes').update({ is_active: data.is_active }).eq('id', data.id).select('id');
+    if (error || !rows?.length) return { ok: false as const, error: 'Not saved. Please try again.' };
+    return { ok: true as const };
+  });
+
+export const deleteDiscount = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ context, data }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    // Codes used in orders are kept so those orders still show which code they used.
+    const { count, error: countError } = await context.supabase.from('orders').select('id', { count: 'exact', head: true }).eq('discount_code_id', data.id);
+    if (countError) return { ok: false as const, error: 'The code couldn’t be deleted. Please try again.' };
+    if ((count ?? 0) > 0) return { ok: false as const, error: 'This code is on past orders, so it can’t be deleted. Turn it off instead.' };
+    const { data: rows, error } = await context.supabase.from('discount_codes').delete().eq('id', data.id).select('id');
+    if (error || !rows?.length) return { ok: false as const, error: 'The code couldn’t be deleted. Please try again.' };
+    return { ok: true as const };
   });

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Coffee, Inbox, LayoutGrid, LogOut, Mail, Menu, Package, Settings, Store, X } from 'lucide-react';
+import { Coffee, Inbox, LayoutGrid, LogOut, Mail, Menu, Package, Settings, Store, TicketPercent, X } from 'lucide-react';
 import type { AdminSection } from '@/lib/admin';
 import { useOverview } from './queries';
 import { ContactInbox, WholesaleInbox } from './inbox';
@@ -7,6 +7,7 @@ import { Overview } from './overview';
 import { Orders } from './orders';
 import { Products } from './products';
 import { Newsletter } from './newsletter';
+import { Discounts } from './discounts';
 import { ShopSettings } from './settings';
 
 const NAV: { id: AdminSection; label: string; icon: ReactNode }[] = [
@@ -15,6 +16,7 @@ const NAV: { id: AdminSection; label: string; icon: ReactNode }[] = [
   { id: 'wholesale', label: 'Café requests', icon: <Store size={18} /> },
   { id: 'messages', label: 'Messages', icon: <Inbox size={18} /> },
   { id: 'products', label: 'Products', icon: <Coffee size={18} /> },
+  { id: 'discounts', label: 'Discounts', icon: <TicketPercent size={18} /> },
   { id: 'newsletter', label: 'Newsletter', icon: <Mail size={18} /> },
   { id: 'settings', label: 'Shop settings', icon: <Settings size={18} /> },
 ];
@@ -49,6 +51,7 @@ export function AdminShell({ email, section, onSection, onSignOut }: { email: st
       {section === 'wholesale' && <WholesaleInbox />}
       {section === 'messages' && <ContactInbox />}
       {section === 'products' && <Products />}
+      {section === 'discounts' && <Discounts />}
       {section === 'newsletter' && <Newsletter />}
       {section === 'settings' && <ShopSettings />}
     </div>

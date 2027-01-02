@@ -12,7 +12,7 @@ export const STATUS_LABELS: Record<WholesaleStatus | ContactStatus, string> = {
   closed: 'Closed',
 };
 
-export const ADMIN_SECTIONS = ['overview', 'orders', 'wholesale', 'messages', 'products', 'newsletter', 'settings'] as const;
+export const ADMIN_SECTIONS = ['overview', 'orders', 'wholesale', 'messages', 'products', 'discounts', 'newsletter', 'settings'] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
 export const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
