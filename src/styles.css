@@ -91,18 +91,15 @@
 .guide-no { font-size: 14px; }.guide-list h3 { margin: 90px 0 16px; font-size: clamp(28px, 3.1vw, 46px); line-height: 1; }.guide-list p { font-size: 15px; line-height: 1.55; margin-bottom: 24px; }
 .statement { padding: 15vw 4vw; }.statement h2 { font-size: clamp(56px, 10.85vw, 156px); max-width: 12ch; }
 .newsletter { padding: 10vw 4vw; display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 6vw; align-items: end; }.newsletter h2 + p { margin-top: 28px; font-size: 18px; }
-.email-row { display: flex; border-bottom: 1px solid currentColor; }.email-row input { flex: 1; min-width: 0; padding: 18px 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; font-size: 22px; }.email-row input::placeholder { color: color-mix(in oklch, currentColor 50%, transparent); }.email-row button { padding: 0 0 0 16px; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; }.newsletter-form > p { margin-top: 14px; font-size: 13px; }
+.email-row { display: flex; align-items: center; gap: 8px; padding: 6px; border: 1px solid color-mix(in oklch, currentColor 28%, transparent); border-radius: 999px; background: color-mix(in oklch, currentColor 7%, transparent); transition: border-color .2s, box-shadow .2s; }.email-row:hover { border-color: color-mix(in oklch, currentColor 45%, transparent); }.email-row:focus-within { border-color: currentColor; box-shadow: 0 0 0 4px color-mix(in oklch, currentColor 16%, transparent); }.email-row input { flex: 1; min-width: 0; padding: 12px 8px 12px 20px; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; font-size: 18px; outline: none; }.email-row input:focus-visible { outline: none; }.email-row input::placeholder { color: color-mix(in oklch, currentColor 55%, transparent); }.email-row button { flex: none; min-height: 48px; padding: 0 24px; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 500; transition: background-color .2s; }.email-row button:hover:not(:disabled) { background: color-mix(in oklch, currentColor 14%, transparent); }.email-row button:disabled { opacity: .6; cursor: default; }.newsletter-form > p { margin-top: 14px; font-size: 13px; }
 
 /* Contact */
 .contact-page { padding: 5vw 4vw 10vw; display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 8vw; min-height: calc(100svh - 84px); }
 .contact-intro p { max-width: 360px; margin-top: 40px; font-size: 20px; line-height: 1.5; }
 .contact-panel { align-self: center; min-width: 0; }
 .contact-form { display: flex; flex-direction: column; align-items: stretch; }
-.contact-form label { font-size: 14px; margin: 24px 0 8px; }
-.contact-form input, .contact-form textarea, .contact-form select { width: 100%; min-width: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: 18px; padding: 12px 0; }
+.contact-form label { display: block; font-size: 14px; font-weight: 500; margin: 22px 0 8px; }
 .contact-form textarea { resize: vertical; }
-.contact-form select { appearance: none; cursor: pointer; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23382820' stroke-width='1.5'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 4px center; padding-right: 24px; }
-.contact-form textarea:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 .contact-note { font-size: 13px; line-height: 1.6; margin: 24px 0; }
 .contact-form .btn { align-self: flex-start; margin-top: 12px; }
 .contact-form .btn:disabled { cursor: wait; opacity: .65; transform: none; }
@@ -192,7 +189,7 @@
   .story { display: block; padding: 84px 6vw; }.story h2 { margin-bottom: 36px; }.story-image { margin: 0 -6vw 36px; }.story-image img { height: 105vw; }.story-image figcaption { margin-left: 6vw; }
   .guide-list { grid-template-columns: 1fr; }.guide-list li, .guide-list li + li { padding: 20px 0 30px; border-left: 0; }.guide-list h3 { margin-top: 34px; font-size: 34px; }
   .statement { padding: 96px 6vw; }.statement h2 { font-size: clamp(48px, 14.8vw, 64px); }
-  .newsletter { grid-template-columns: minmax(0,1fr); gap: 44px; }.newsletter-form { min-width: 0; }.email-row { display: grid; grid-template-columns: minmax(0,1fr) auto; }.email-row input { width: 100%; font-size: 18px; }.email-row button { min-height: 44px; }
+  .newsletter { grid-template-columns: minmax(0,1fr); gap: 44px; }.newsletter-form { min-width: 0; }.email-row input { width: 100%; font-size: 16px; padding-left: 16px; }.email-row button { padding: 0 18px; }
   .site-footer { padding: 64px 6vw 24px; }.footer-cols { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 32px 20px; font-size: 14px; }.footer-cols > p { grid-column: 1 / -1; }.footer-cols a { min-height: 36px; display: inline-flex; align-items: center; }.footer-bottom { flex-wrap: wrap; line-height: 1.5; }.policy-link { min-height: 36px; }.brand-dialog { padding: 48px 24px 28px; }
   .legend-intro { min-height: calc(100svh - 72px); padding: 16px 6vw 44px; }.legend-intro h1 { margin-top: 28px; }
   .scene, .scene-flip { grid-template-columns: minmax(0,1fr); gap: 28px; padding: 56px 6vw; align-content: center; }.scene .scene-art { order: -1; }.scene h2 { font-size: clamp(44px, 12.8vw, 64px); margin-bottom: 24px; }.scene-no { margin-bottom: 18px; }.scene-text p, .legend-intro p { font-size: 18px; }.scene-art { width: 100%; max-width: 480px; justify-self: center; }
@@ -248,8 +245,7 @@
 .checkout-form h2, .checkout-summary h2 { font-size: 22px; font-weight: 500; letter-spacing: -0.03em; margin-top: 28px; }
 .checkout-form h2:first-of-type { margin-top: 0; }
 .checkout-form .bag-preview { margin-bottom: 24px; }
-.checkout-form label { margin: 18px 0 4px; }
-.checkout-form input, .checkout-form select { font-size: 17px; padding: 10px 0; }
+.checkout-form label { margin: 18px 0 8px; }
 .checkout-hint { margin-top: 6px; font-size: 13px; }
 .checkout-row { display: grid; grid-template-columns: 1.4fr 1fr 0.8fr; gap: 16px; }
 .checkout-row > div { display: flex; flex-direction: column; min-width: 0; }
@@ -257,8 +253,6 @@
 .checkout-pending { margin-top: 24px; padding: 16px 18px; border-radius: 12px; background: color-mix(in oklch, var(--caramel) 22%, transparent); line-height: 1.6; }
 .checkout-summary { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px; padding: 28px; border: 1px solid var(--border); border-radius: 16px; background: color-mix(in oklch, var(--background) 70%, white); }
 .checkout-summary h2 { margin-top: 0; }
-.checkout-code { display: flex; gap: 12px; align-items: center; border-bottom: 1px solid var(--border); }
-.checkout-code input { flex: 1; min-width: 0; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; text-transform: uppercase; outline: none; }
 .checkout-code input::placeholder { text-transform: none; }
 
 @media (max-width: 860px) {
@@ -309,10 +303,9 @@
 .admin-order-alert { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: color-mix(in oklch, oklch(0.75 0.15 60) 25%, transparent); font-size: 14px; line-height: 1.5; }
 .admin-order-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding-top: 16px; border-top: 1px solid var(--border); }
 .admin-ship, .admin-refund { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.admin-ship select, .admin-ship input { padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 14px; }
 .admin-ship input { width: 230px; max-width: 100%; }
 .admin-order-notes { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-.admin-order-notes textarea { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 14px; resize: vertical; }
+.admin-order-notes textarea { resize: vertical; }
 .admin-order-notes .link { align-self: flex-start; }
 .admin-order-history summary { cursor: pointer; font-size: 13px; color: var(--muted-foreground); }
 .admin-order-history ul { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
@@ -330,8 +323,7 @@
 
 /* Wholesale pop-up */
 .wholesale-dialog .contact-form label:first-of-type { margin-top: 8px; }
-.wholesale-dialog .contact-form input, .wholesale-dialog .contact-form textarea, .wholesale-dialog .contact-form select { font-size: 16px; padding: 10px 0; }
-.wholesale-dialog .contact-form label { margin: 18px 0 4px; }
+.wholesale-dialog .contact-form label { margin: 18px 0 8px; }
 
 /* Admin (unlinked, /admin) */
 .admin-page { min-height: 100svh; padding: 56px 6vw 80px; }
@@ -372,9 +364,7 @@
 .admin-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .admin-chips button { padding: 7px 14px; border: 1px solid var(--border); border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
 .admin-chips button[aria-pressed="true"] { background: var(--foreground); border-color: var(--foreground); color: var(--background); }
-.admin-search { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 200px; max-width: 320px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 999px; }
-.admin-search input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; outline: none; }
-.admin-search:focus-within { border-color: var(--foreground); }
+.admin-search { flex: 1; min-width: 200px; max-width: 320px; }
 .admin-shown { margin-left: auto; font-size: 13px; }
 .admin-count { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: 12px; font-weight: 600; text-align: center; }
 .admin-list { list-style: none; padding: 0; margin: 0; }
@@ -388,10 +378,10 @@
 .admin-item a.admin-reply { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 999px; font-size: 13px; text-decoration: none; }
 .admin-item a.admin-reply:hover { border-color: var(--foreground); }
 .admin-status { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
-.admin-status select { padding: 8px 12px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.admin-status select { border-radius: 999px; }
 .admin-status select[data-status="new"] { border-color: var(--primary); color: var(--primary); font-weight: 600; }
 .admin-notes { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 16px; font-size: 13px; }
-.admin-notes textarea { width: 100%; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: inherit; font: inherit; font-size: 15px; resize: vertical; }
+.admin-notes textarea { width: 100%; resize: vertical; }
 .admin-error { color: oklch(0.5 0.17 27); font-size: 12px; }
 
 .admin-product { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; gap: 18px; align-items: center; }
@@ -412,10 +402,8 @@
 .admin-options-head { padding-bottom: 8px; font-size: 12px; color: var(--muted-foreground); border-bottom: 1px solid var(--border); }
 .admin-option { padding: 8px 0; border-bottom: 1px solid color-mix(in oklch, var(--border) 60%, transparent); }
 .admin-option[data-off="true"] > label:not(.admin-option-on) { opacity: .5; }
-.admin-option select, .admin-option input:not([type="checkbox"]), .admin-quick input { width: 100%; min-width: 0; padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 14px; }
+.admin-option select, .admin-option input:not([type="checkbox"]), .admin-quick input { width: 100%; }
 .admin-option input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--foreground); }
-.admin-money { display: flex; align-items: center; gap: 4px; }
-.admin-money > span { color: var(--muted-foreground); }
 .admin-option-stock { display: flex; align-items: center; gap: 6px; }
 .admin-option-stock input { max-width: 64px; }
 .admin-badge { flex-shrink: 0; padding: 2px 7px; border-radius: 999px; background: color-mix(in oklch, var(--caramel) 30%, transparent); font-size: 11px; font-weight: 600; }
@@ -434,15 +422,14 @@
 .admin-panel legend { padding: 0 6px; font-size: 15px; font-weight: 600; }
 .admin-settings { max-width: 680px; }
 .admin-settings .admin-panel > label:first-of-type { margin-top: 8px; }
-.admin-hint { margin: 6px 0 0; font-size: 13px; line-height: 1.5; }
+.admin-hint { margin: 6px 0 4px; font-size: 13px; line-height: 1.5; }
 .admin-settings .admin-money input { flex: 1; }
 .admin-form-row.admin-form-row-3 { grid-template-columns: 2fr 1fr 1fr; }
 .admin-sub { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .admin-sub p { margin-top: 4px; font-size: 13px; }
 
 .admin-dialog { max-width: min(620px, calc(100vw - 32px)); }
-.admin-form label { margin: 18px 0 4px; }
-.admin-form input, .admin-form textarea, .admin-form select { font-size: 16px; padding: 10px 0; }
+.admin-form label { margin: 18px 0 8px; }
 .admin-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .admin-form-row > div { display: flex; flex-direction: column; }
 .admin-fieldset { margin: 18px 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
@@ -487,7 +474,7 @@
 .admin-label p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .admin-label-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .admin-label-weight { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-.admin-label-weight input { width: 90px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 14px; }
+.admin-label-weight input { width: 96px; }
 .admin-label-quote { display: grid; gap: 10px; }
 .admin-label-note { font-size: 13px; }
 .admin-label-test { font-size: 13px; padding: 2px 8px; border-radius: 999px; background: #fdf0d5; color: #7a4b00; }
@@ -503,7 +490,78 @@
 .admin-discount-actions .link, .admin-discount-code .link, .admin-discount-coderow .link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .admin-discount-coderow { display: flex; align-items: center; gap: 16px; }
 .admin-discount-coderow input { flex: 1; text-transform: uppercase; letter-spacing: 0.04em; }
+.admin-discount-coderow input::placeholder { text-transform: none; letter-spacing: 0; }
 .admin-discount-form .admin-fieldset input[type="radio"] { width: 18px; padding: 0; accent-color: var(--foreground); }
 .admin-discount-active { background: color-mix(in oklch, oklch(0.7 0.1 150) 30%, transparent); }
 .admin-discount-scheduled { background: color-mix(in oklch, var(--caramel) 35%, transparent); }
 .admin-discount-off, .admin-discount-expired, .admin-discount-used_up { opacity: .75; }
+
+/* Form fields: one clean style for every place people type */
+:root {
+  --field-bg: color-mix(in oklch, var(--background) 35%, white);
+  --field-line: color-mix(in oklch, var(--foreground) 15%, transparent);
+  --field-line-hover: color-mix(in oklch, var(--foreground) 30%, transparent);
+  --field-ring: 0 0 0 4px color-mix(in oklch, var(--primary) 20%, transparent);
+  --field-error: oklch(0.52 0.17 27);
+  --field-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23382820' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+}
+/* Full-size fields: contact, café requests, checkout, sign-in and admin forms. 16px text keeps phones from zooming in. */
+.contact-form :is(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea, select),
+.field-box {
+  width: 100%; min-width: 0; min-height: 52px; padding: 14px 16px;
+  border: 1px solid var(--field-line); border-radius: 14px; background-color: var(--field-bg);
+  color: inherit; font: inherit; font-size: 16px; line-height: 1.4;
+  appearance: none; -webkit-appearance: none; transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+/* Small fields inside admin lists. */
+:is(.admin-ship, .admin-order-notes, .admin-option, .admin-quick, .admin-label-weight, .admin-status, .admin-notes) :is(input:not([type="checkbox"], [type="radio"]), textarea, select),
+.admin-search {
+  min-width: 0; min-height: 40px; padding: 8px 12px;
+  border: 1px solid var(--field-line); border-radius: 10px; background-color: var(--field-bg);
+  color: inherit; font: inherit; font-size: 14px; line-height: 1.4;
+  appearance: none; -webkit-appearance: none; transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+.contact-form textarea { min-height: 140px; resize: vertical; }
+.admin-order-notes textarea, .admin-notes textarea { min-height: 72px; }
+.contact-form select, :is(.admin-ship, .admin-option, .admin-status) select {
+  padding-right: 40px; cursor: pointer; background-image: var(--field-chevron); background-repeat: no-repeat; background-position: right 14px center;
+}
+:is(.contact-form, .admin-ship, .admin-order-notes, .admin-option, .admin-quick, .admin-label-weight, .admin-status, .admin-notes) :is(input, textarea, select)::placeholder { color: color-mix(in oklch, var(--muted-foreground) 75%, transparent); opacity: 1; }
+:is(.contact-form, .admin-ship, .admin-order-notes, .admin-option, .admin-quick, .admin-label-weight, .admin-status, .admin-notes) :is(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea, select):hover:not(:disabled, :focus),
+.admin-search:hover:not(:focus-within) { border-color: var(--field-line-hover); }
+:is(.contact-form, .admin-ship, .admin-order-notes, .admin-option, .admin-quick, .admin-label-weight, .admin-status, .admin-notes) :is(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea, select):focus,
+.admin-search:focus-within {
+  outline: none; border-color: var(--primary); box-shadow: var(--field-ring); background-color: color-mix(in oklch, var(--background) 15%, white);
+}
+:is(.contact-form, .admin-ship, .admin-option, .admin-quick, .admin-label-weight) :is(input, textarea, select)[aria-invalid="true"] { border-color: var(--field-error); }
+:is(.contact-form, .admin-ship, .admin-order-notes, .admin-option, .admin-quick, .admin-label-weight, .admin-status, .admin-notes) :is(input, textarea, select):disabled { opacity: .55; cursor: not-allowed; }
+.contact-form input[type="date"] { min-height: 52px; }
+.contact-form input[type="date"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; }
+.contact-form input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
+
+/* A field with something inside the box: a $ or % sign, a search icon, an Apply button. */
+.admin-money, .admin-search, .checkout-code { display: flex; align-items: center; gap: 8px; }
+.admin-search input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; outline: none; }
+.admin-search input:focus-visible { outline: none; }
+.admin-money > span { color: var(--muted-foreground); font-size: 15px; }
+.contact-form .admin-money, .checkout-code {
+  min-height: 52px; padding: 0 16px; border: 1px solid var(--field-line); border-radius: 14px; background-color: var(--field-bg);
+  transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+.contact-form .admin-money:hover:not(:focus-within), .checkout-code:hover:not(:focus-within) { border-color: var(--field-line-hover); }
+.contact-form .admin-money:focus-within, .checkout-code:focus-within { border-color: var(--primary); box-shadow: var(--field-ring); background-color: color-mix(in oklch, var(--background) 15%, white); }
+.contact-form .admin-money input, .contact-form .admin-money input:focus, .contact-form .admin-money input:hover,
+.checkout-code input {
+  flex: 1; min-height: 0; padding: 14px 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; font-size: 16px; outline: none;
+}
+.checkout-code { padding: 5px 5px 5px 16px; }
+.checkout-code input { padding: 9px 0; text-transform: uppercase; letter-spacing: .03em; }
+.checkout-code input::placeholder { text-transform: none; letter-spacing: 0; color: color-mix(in oklch, var(--muted-foreground) 75%, transparent); }
+.checkout-code input:focus-visible { outline: none; }
+.checkout-code button { flex: none; padding: 10px 18px; border: 0; border-radius: 10px; background: var(--foreground); color: var(--background); font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color .2s, opacity .2s; }
+.checkout-code button:hover:not(:disabled) { background: var(--primary); }
+.checkout-code button:disabled { opacity: .35; cursor: default; }
+.admin-quick .admin-money, .admin-option .admin-money { gap: 6px; }
+
+/* Checkboxes and radio buttons */
+.contact-form :is(input[type="checkbox"], input[type="radio"]), .admin-check input, .admin-switch input, .admin-option input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--foreground); cursor: pointer; }

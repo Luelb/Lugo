@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { RoastPage, RoastSection, type Roast } from '@/components/roast';
 import { SiteHeader } from '@/components/site-header';
 import { PolicyLinks } from '@/components/policies';
-import { SITE_URL, pageHead } from '@/lib/seo';
+import { SITE_URL, pageHead, shareImage } from '@/lib/seo';
 import origin from '@/assets/lugo-origin.asset.json';
 
 export const Route = createFileRoute('/how-coffee-began')({
@@ -12,7 +12,7 @@ export const Route = createFileRoute('/how-coffee-began')({
     description: 'The Ethiopian legend of Kaldi and his dancing goats, told as a scroll picture book in five scenes.',
     path: '/how-coffee-began',
     type: 'article',
-    image: { url: origin.url, width: 1472, height: 1104, alt: 'Ripe red coffee cherries on a hillside of coffee trees at sunrise' },
+    image: shareImage(origin.url, 'Ripe red coffee cherries on a hillside of coffee trees at sunrise'),
     jsonLd: [{
       '@context': 'https://schema.org',
       '@type': 'Article',

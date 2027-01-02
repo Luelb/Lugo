@@ -7,7 +7,7 @@ import { PolicyLinks } from '@/components/policies';
 import { WholesaleLink } from '@/components/wholesale-dialog';
 import { ProductPicker } from '@/components/shop/product-picker';
 import { NewsletterForm } from '@/components/newsletter-form';
-import { organizationLd, pageHead, websiteLd } from '@/lib/seo';
+import { organizationLd, pageHead, shareImage, websiteLd } from '@/lib/seo';
 import hero from '@/assets/lugo-hero.asset.json';
 import origin from '@/assets/lugo-origin.asset.json';
 import cognac from '@/assets/lugo-cognac.asset.json';
@@ -21,7 +21,7 @@ export const Route = createFileRoute('/')({
     title: 'Lugo Coffee — Ethiopian Coffee, Medium & Dark Roast',
     description: 'Ethiopian coffee named after Lugo, near the historic city of Harar. Medium and dark roast, as whole roasted beans or ground.',
     path: '/',
-    image: { url: hero.url, width: 1152, height: 1440, alt: 'A Lugo Coffee bag with coffee beans beside it' },
+    image: shareImage(hero.url, 'A Lugo Coffee bag: lugo coffee, a taste of Ethiopia'),
     jsonLd: [organizationLd, websiteLd],
   }),
   loader: () => listActiveProducts(),

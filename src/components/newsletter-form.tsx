@@ -20,7 +20,7 @@ export function NewsletterForm() {
   }}>
     <label htmlFor="newsletter-email" className="sr-only">Your email address</label>
     <div className="email-row">
-      <input id="newsletter-email" name="email" type="email" placeholder="Your email address" required autoComplete="email" maxLength={254} disabled={done} />
+      <input id="newsletter-email" name="email" type="email" placeholder="Email address" required autoComplete="email" maxLength={254} disabled={done} />
       <button type="submit" disabled={mutation.isPending || done}>{mutation.isPending ? 'Signing up…' : done ? 'Signed up' : 'Sign up'}</button>
     </div>
     <div className="contact-trap" aria-hidden="true"><label htmlFor="newsletter-trap">Leave this field empty</label><input id="newsletter-trap" name="trap" tabIndex={-1} autoComplete="off" maxLength={200} /></div>

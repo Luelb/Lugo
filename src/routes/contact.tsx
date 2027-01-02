@@ -6,16 +6,16 @@ import { RoastPage, RoastSection } from '@/components/roast';
 import { SiteHeader } from '@/components/site-header';
 import { contactSchema } from '@/lib/contact';
 import { submitContact } from '@/lib/contact.functions';
+import { pageHead, shareImage } from '@/lib/seo';
+import hero from '@/assets/lugo-hero.asset.json';
 
 export const Route = createFileRoute('/contact')({
-  head: () => ({ meta: [
-    { title: 'Contact — Lugo Coffee' },
-    { name: 'description', content: 'Send a message to Lugo Coffee. Questions about our coffee or simply saying hello — get in touch.' },
-    { property: 'og:title', content: 'Contact — Lugo Coffee' },
-    { property: 'og:description', content: 'Questions about our coffee or simply saying hello — get in touch with Lugo Coffee.' },
-    { property: 'og:type', content: 'website' },
-    { name: 'twitter:card', content: 'summary_large_image' },
-  ] }),
+  head: () => pageHead({
+    title: 'Contact — Lugo Coffee',
+    description: 'Send a message to Lugo Coffee. Questions about our coffee or simply saying hello — get in touch.',
+    path: '/contact',
+    image: shareImage(hero.url, 'A Lugo Coffee bag: lugo coffee, a taste of Ethiopia'),
+  }),
   component: Contact,
 });
 

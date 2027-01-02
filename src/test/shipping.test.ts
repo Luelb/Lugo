@@ -68,3 +68,12 @@ describe('packing slip', () => {
     expect(html).not.toContain('$39.98');
   });
 });
+
+describe('share images', () => {
+  it('asks the image CDN for a 1200×630 JPEG crop', async () => {
+    const { shareImage } = await import('@/lib/seo');
+    expect(shareImage('/__l5e/assets-v1/abc/lugo-hero.webp', 'Bag')).toEqual({
+      url: '/__l5e/assets-v1/abc/lugo-hero.webp?w=1200&h=630&fit=cover&format=jpg', width: 1200, height: 630, alt: 'Bag',
+    });
+  });
+});
