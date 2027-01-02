@@ -6,6 +6,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { CONTACT_STATUSES, WHOLESALE_STATUSES } from './admin';
 import { productSchema, standardVariantsSchema, variantSchema } from './products';
 import { shopSettingsSchema } from './shop-settings';
+import { nextStatuses, orderNotesSchema, orderStatusSchema, trackingUrl } from './orders';
 
 
 // Every admin function re-checks the admin role on the server. The tables' access
@@ -65,14 +66,15 @@ export const getAdminOverview = createServerFn({ method: 'POST' })
     if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
     const db = context.supabase;
     const count = { count: 'exact' as const, head: true };
-    const [wholesale, contacts, subscribers, products, live] = await Promise.all([
+    const [wholesale, contacts, subscribers, products, live, toShip] = await Promise.all([
       db.from('wholesale_inquiries').select('id', count).eq('status', 'new'),
       db.from('contact_submissions').select('id', count).eq('status', 'new'),
       db.from('newsletter_subscribers').select('id', count).is('unsubscribed_at', null),
       db.from('products').select('id', count),
       db.from('products').select('id', count).eq('is_active', true),
+      db.from('orders').select('id', count).in('status', ['paid', 'packed']),
     ]);
-    const failed = [wholesale, contacts, subscribers, products, live].find(r => r.error);
+    const failed = [wholesale, contacts, subscribers, products, live, toShip].find(r => r.error);
     if (failed) throw new Error('Overview could not be loaded');
     return {
       newWholesale: wholesale.count ?? 0,
@@ -80,6 +82,7 @@ export const getAdminOverview = createServerFn({ method: 'POST' })
       subscribers: subscribers.count ?? 0,
       products: products.count ?? 0,
       liveProducts: live.count ?? 0,
+      toShip: toShip.count ?? 0,
     };
   });
 
@@ -221,4 +224,56 @@ export const saveShopSettings = createServerFn({ method: 'POST' })
     const { data: rows, error } = await context.supabase.from('shop_settings').update(row).eq('id', true).select('id');
     if (error || !rows?.length) return { ok: false as const, error: 'Settings couldn’t be saved. Please try again.' };
     return { ok: true as const };
+  });
+
+export const listOrders = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const { data, error } = await context.supabase.from('orders')
+      .select('*, order_items(product_name, size_grams, form, quantity, unit_price_cents, line_total_cents), order_events(event, note, created_at)')
+      .order('created_at', { ascending: false }).limit(300);
+    if (error) throw new Error('Orders could not be loaded');
+    return data;
+  });
+
+export const setOrderStatus = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => orderStatusSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const db = context.supabase;
+    const { data: order, error } = await db.from('orders').select('status').eq('id', data.id).single();
+    if (error || !order) return { ok: false as const, error: 'Order not found.' };
+    if (!nextStatuses(order.status).includes(data.status)) return { ok: false as const, error: 'That change isn’t possible from this status.' };
+    const now = new Date().toISOString();
+    const patch: Database['public']['Tables']['orders']['Update'] = { status: data.status };
+    if (data.status === 'packed') patch.packed_at = now;
+    if (data.status === 'paid') patch.packed_at = null;
+    if (data.status === 'shipped') {
+      patch.shipped_at = now;
+      patch.carrier = data.carrier || null;
+      patch.tracking_number = data.tracking_number || null;
+      patch.tracking_url = trackingUrl(data.carrier, data.tracking_number);
+    }
+    if (data.status === 'delivered') patch.delivered_at = now;
+    const updated = await db.from('orders').update(patch).eq('id', data.id).eq('status', order.status).select('id');
+    if (updated.error || !updated.data.length) return { ok: false as const, error: 'Not saved. Please refresh and try again.' };
+    let note = data.status === 'shipped' && data.tracking_number ? `${data.carrier || 'Carrier'} ${data.tracking_number}` : null;
+    if (data.status === 'refunded' && data.restore_stock) {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      const restored = await supabaseAdmin.rpc('restore_order_stock', { _order_id: data.id });
+      note = restored.error ? 'Bags could not be put back in stock' : 'Bags put back in stock';
+    }
+    await db.from('order_events').insert({ order_id: data.id, event: data.status, note, actor_id: context.userId });
+    return { ok: true as const };
+  });
+
+export const saveOrderNotes = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => orderNotesSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.supabase, context.userId))) throw new Error('Forbidden');
+    const { error } = await context.supabase.from('orders').update({ admin_notes: data.notes.trim() || null }).eq('id', data.id);
+    return error ? { ok: false as const, error: 'Notes weren’t saved. Please try again.' } : { ok: true as const };
   });

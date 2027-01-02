@@ -3,5 +3,7 @@ Allow: /
 Disallow: /lovable/
 Disallow: /admin
 Disallow: /checkout
+Disallow: /thank-you
+Disallow: /api/
 
 Sitemap: https://lugocoffee.com/sitemap.xml

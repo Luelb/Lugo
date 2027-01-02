@@ -4,6 +4,7 @@ import { getAdminInbox, getAdminOverview } from '@/lib/admin.functions';
 
 export const KEYS = {
   overview: ['admin-overview'],
+  orders: ['admin-orders'],
   inbox: ['admin-inbox'],
   products: ['admin-products'],
   subscribers: ['admin-subscribers'],

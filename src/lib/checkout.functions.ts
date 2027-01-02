@@ -6,5 +6,7 @@ export const getCartQuote = createServerFn({ method: 'POST' })
   .inputValidator((input: unknown) => quoteInputSchema.parse(input))
   .handler(async ({ data }) => {
     const { buildQuote } = await import('./checkout.server');
-    return buildQuote(data.items, data.discount_code);
+    const quote = await buildQuote(data.items, data.discount_code);
+    // The code's database id stays on the server.
+    return { ...quote, discount: quote.discount && { code: quote.discount.code, cents: quote.discount.cents } };
   });

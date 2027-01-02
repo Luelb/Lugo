@@ -1,11 +1,13 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
+import { useServerFn } from '@tanstack/react-start';
 import { RoastPage, RoastSection } from '@/components/roast';
 import { SiteHeader } from '@/components/site-header';
 import { useQuote, useShopAccess } from '@/components/shop/use-shop';
 import { cart, useCart } from '@/lib/cart';
 import { US_STATES, shippingDetailsSchema } from '@/lib/checkout';
 import { formatPrice, formLabel, sizeLabel } from '@/lib/products';
+import { startCheckout } from '@/lib/orders.functions';
 
 // The bag is kept in this browser, so the page renders in the browser too.
 export const Route = createFileRoute('/checkout')({
@@ -21,17 +23,30 @@ function Checkout() {
   const [applied, setApplied] = useState('');
   const quote = useQuote(items, applied);
   const [error, setError] = useState('');
-  const [ready, setReady] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const start = useServerFn(startCheckout);
   const q = quote.data;
   const blocked = !q || q.lines.length === 0 || q.lines.some(l => l.problem === 'sold_out');
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const result = shippingDetailsSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)));
-    if (!result.success) { setError(result.error.issues[0]?.message ?? 'Please check your details.'); setReady(false); return; }
+    if (!result.success) { setError(result.error.issues[0]?.message ?? 'Please check your details.'); return; }
     if (blocked) { setError('Please fix the items in your bag first.'); return; }
     setError('');
-    setReady(true);
+    setPaying(true);
+    try {
+      // A fresh key per attempt; the server uses it so a retried request never makes a second order.
+      const send = () => start({ data: { items, discount_code: applied, details: result.data, idempotency_key: crypto.randomUUID() } });
+      let res = await send();
+      if (!res.ok && res.retry) res = await send();
+      if (res.ok) { window.location.assign(res.url); return; }
+      setError(res.error);
+      void quote.refetch();
+    } catch {
+      setError('Something went wrong. Please try again; you haven’t been charged.');
+    }
+    setPaying(false);
   };
 
   return <RoastPage>
@@ -63,9 +78,8 @@ function Checkout() {
               <div><label htmlFor="c-zip">ZIP code</label><input id="c-zip" name="postal_code" autoComplete="postal-code" inputMode="numeric" required maxLength={10} /></div>
             </div>
             {error && <p role="alert">{error}</p>}
-            {ready
-              ? <p role="status" className="checkout-pending">Your details look good. Online payment is still being connected, so orders can’t be placed yet. You haven’t been charged.</p>
-              : <button className="btn" type="submit" disabled={quote.isFetching && !q}>Continue to payment</button>}
+            <button className="btn" type="submit" disabled={paying || (quote.isFetching && !q)}>{paying ? 'Opening secure payment…' : 'Continue to payment'}</button>
+            <p className="soft checkout-hint checkout-secure">You’ll pay on Stripe’s secure page. Your card details never reach our site.</p>
           </form>
 
           <aside className="checkout-summary" aria-label="Order summary">

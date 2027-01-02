@@ -1,15 +1,17 @@
 import { useState, type ReactNode } from 'react';
-import { Coffee, Inbox, LayoutGrid, LogOut, Mail, Menu, Settings, Store, X } from 'lucide-react';
+import { Coffee, Inbox, LayoutGrid, LogOut, Mail, Menu, Package, Settings, Store, X } from 'lucide-react';
 import type { AdminSection } from '@/lib/admin';
 import { useOverview } from './queries';
 import { ContactInbox, WholesaleInbox } from './inbox';
 import { Overview } from './overview';
+import { Orders } from './orders';
 import { Products } from './products';
 import { Newsletter } from './newsletter';
 import { ShopSettings } from './settings';
 
 const NAV: { id: AdminSection; label: string; icon: ReactNode }[] = [
   { id: 'overview', label: 'Overview', icon: <LayoutGrid size={18} /> },
+  { id: 'orders', label: 'Orders', icon: <Package size={18} /> },
   { id: 'wholesale', label: 'Café requests', icon: <Store size={18} /> },
   { id: 'messages', label: 'Messages', icon: <Inbox size={18} /> },
   { id: 'products', label: 'Products', icon: <Coffee size={18} /> },
@@ -20,7 +22,7 @@ const NAV: { id: AdminSection; label: string; icon: ReactNode }[] = [
 export function AdminShell({ email, section, onSection, onSignOut }: { email: string; section: AdminSection; onSection: (s: AdminSection) => void; onSignOut: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const overview = useOverview();
-  const badge: Partial<Record<AdminSection, number | undefined>> = { wholesale: overview.data?.newWholesale, messages: overview.data?.newContacts };
+  const badge: Partial<Record<AdminSection, number | undefined>> = { orders: overview.data?.toShip, wholesale: overview.data?.newWholesale, messages: overview.data?.newContacts };
   const go = (next: AdminSection) => { onSection(next); setMenuOpen(false); window.scrollTo({ top: 0 }); };
   const current = NAV.find(n => n.id === section)!;
   return <div className="admin-shell">
@@ -43,6 +45,7 @@ export function AdminShell({ email, section, onSection, onSignOut }: { email: st
     </aside>
     <div className="admin-content">
       {section === 'overview' && <Overview onSection={go} />}
+      {section === 'orders' && <Orders />}
       {section === 'wholesale' && <WholesaleInbox />}
       {section === 'messages' && <ContactInbox />}
       {section === 'products' && <Products />}

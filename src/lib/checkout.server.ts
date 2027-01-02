@@ -40,16 +40,16 @@ export async function buildQuote(items: CartItem[], discountCode: string) {
   }
   const subtotal = lines.reduce((sum, l) => sum + l.line_total_cents, 0);
 
-  let discount: { code: string; cents: number } | null = null;
+  let discount: { id: string; code: string; cents: number } | null = null;
   let discountError: string | null = null;
   if (discountCode) {
     try {
       const { data, error } = await supabaseAdmin.from('discount_codes')
-        .select('code, kind, value, min_subtotal_cents, starts_at, expires_at, max_uses, times_used, is_active')
+        .select('id, code, kind, value, min_subtotal_cents, starts_at, expires_at, max_uses, times_used, is_active')
         .eq('code', discountCode).maybeSingle();
       if (error) throw error;
       const result = checkDiscount(data, subtotal);
-      if (result.ok) discount = { code: discountCode, cents: result.cents }; else discountError = result.error;
+      if (!result.ok) discountError = result.error; else if (data) discount = { id: data.id, code: discountCode, cents: result.cents };
     } catch {
       discountError = 'Codes can’t be checked right now. Please try again.';
     }
